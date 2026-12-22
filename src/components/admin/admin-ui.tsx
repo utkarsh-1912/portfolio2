@@ -15,10 +15,10 @@ export function AdminPageHeader({
     className?: string;
 }) {
     return (
-        <header className={cn('flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between', className)}>
+        <header className={cn('panel flex flex-col gap-6 p-6 md:p-10 sm:flex-row sm:items-end sm:justify-between', className)}>
             <div>
                 <p className="eyebrow">{eyebrow}</p>
-                <h1 className="mt-3 font-headline text-4xl font-semibold tracking-tight md:text-5xl">{title}</h1>
+                <h1 className="display mt-4 text-[clamp(2.5rem,6vw,5.5rem)]">{title}</h1>
                 {description && <p className="mt-3 max-w-xl text-muted-foreground">{description}</p>}
             </div>
             {action && <div className="shrink-0">{action}</div>}

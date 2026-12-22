@@ -28,11 +28,14 @@ export async function MarkdownPage({ slug, preview }: { slug: string; preview?: 
         : null;
 
     return (
-        <div className="container max-w-4xl py-16 md:py-24">
+        <div className="panels">
+          <div className="panel page-head pb-14 md:pb-20"><div className="container">
             {includeDrafts && page.status !== 'active' && (
                 <div className="mx-auto mb-8 w-fit rounded-full bg-foreground px-4 py-1.5 text-xs text-background">Preview · this page is a draft</div>
             )}
-            <SectionHeading as="h1" label={updated ? `Updated ${updated}` : page.title} title={page.title} intro={page.intro ?? undefined} />
+            <SectionHeading as="h1" label={updated ? `Updated ${updated}` : page.title} title={page.title} intro={page.intro ?? undefined} className="mb-0 md:mb-0" />
+          </div></div>
+          <div className="panel py-14 md:py-20"><div className="container max-w-4xl">
             {page.content ? (
                 <div data-reveal="up">
                     <Markdown>{page.content}</Markdown>
@@ -40,6 +43,7 @@ export async function MarkdownPage({ slug, preview }: { slug: string; preview?: 
             ) : (
                 <p className="text-muted-foreground">Nothing here yet.</p>
             )}
+          </div></div>
             <RevealObserver />
         </div>
     );

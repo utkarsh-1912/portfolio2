@@ -68,7 +68,7 @@ export default async function ProjectPage({ params, searchParams }: Props) {
     const sections = SECTIONS.filter(([key]) => project[key]);
 
     return (
-        <article className="project-case-study pb-24">
+        <article className="project-case-study panels">
             <JsonLd data={projectSchema(project)} />
             {includeDrafts && project.status !== 'active' && (
                 <div className="sticky top-20 z-40 mx-auto mt-2 w-fit rounded-full bg-foreground px-4 py-1.5 text-xs text-background">
@@ -77,7 +77,7 @@ export default async function ProjectPage({ params, searchParams }: Props) {
             )}
 
             {/* Header */}
-            <header className="container pt-12 md:pt-20">
+            <header className="panel page-head pb-14 md:pb-20"><div className="container">
                 <Link href="/projects" className="group inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground">
                     <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-0.5" /> All projects
                 </Link>
@@ -85,7 +85,7 @@ export default async function ProjectPage({ params, searchParams }: Props) {
                 <SplitText
                     as="h1"
                     text={project.title}
-                    className="mt-5 block font-headline text-5xl font-semibold leading-[0.95] tracking-tight sm:text-7xl lg:text-8xl"
+                    className="mt-5 display block text-[clamp(3rem,10vw,10rem)]"
                 />
                 <div className="mt-10 grid gap-10 lg:grid-cols-12">
                     <p data-reveal="up" style={{ '--i': 2 } as React.CSSProperties} className="text-lg leading-relaxed text-muted-foreground md:text-2xl lg:col-span-8">
@@ -119,10 +119,10 @@ export default async function ProjectPage({ params, searchParams }: Props) {
                         </div>
                     </dl>
                 </div>
-            </header>
+            </div></header>
 
             {/* Visual */}
-            <div className="container mt-16">
+            <div className="panel p-3 sm:p-4">
                 {slides.length > 0 ? (
                     <div data-reveal="up">
                         <ProjectCarousel
@@ -132,54 +132,54 @@ export default async function ProjectPage({ params, searchParams }: Props) {
                             priority
                             sizes="(min-width: 1400px) 1400px, 100vw"
                             slideClassName="aspect-[16/9]"
-                            viewportClassName="rounded-3xl border border-border"
+                            viewportClassName="rounded-2xl"
                         />
                     </div>
                 ) : (
-                    <div data-reveal="unclip" className="relative aspect-[16/9] overflow-hidden rounded-3xl border border-border bg-muted">
+                    <div data-reveal="unclip" className="relative aspect-[16/9] overflow-hidden rounded-2xl bg-muted">
                         <ProjectPlaceholder title={project.title} tags={project.tags} />
                     </div>
                 )}
             </div>
 
             {/* Case study */}
-            <div className="container mt-24">
+            <div className="panels">
                 {includeDrafts && sections.length === 0 && (
-                    <p className="mb-10 rounded-2xl border border-dashed border-border p-6 text-sm text-muted-foreground">
+                    <p className="panel p-6 text-sm text-muted-foreground">
                         Preview only: visitors won&apos;t see this page until you add at least one case-study section in the admin.
                     </p>
                 )}
                 {sections.length > 0 ? (
-                    <div className="space-y-20">
+                    <div className="panels">
                         {sections.map(([key, label], i) => (
-                            <section key={key} className="grid gap-6 border-t border-border pt-10 lg:grid-cols-12">
+                            <section key={key} className="panel py-14 md:py-20"><div className="container grid gap-6 lg:grid-cols-12">
                                 <div className="lg:col-span-4">
                                     <p className="eyebrow"><span className="text-primary">({String(i + 1).padStart(2, '0')})</span> {label}</p>
                                 </div>
                                 <div data-reveal="up" className="lg:col-span-8">
                                     <Markdown>{project[key] as string}</Markdown>
                                 </div>
-                            </section>
+                            </div></section>
                         ))}
                     </div>
                 ) : (
-                    <section className="grid gap-6 border-t border-border pt-10 lg:grid-cols-12">
+                    <section className="panel py-14"><div className="container grid gap-6 lg:grid-cols-12">
                         <p className="eyebrow lg:col-span-4">Built with</p>
                         <ul className="flex flex-wrap gap-2 lg:col-span-8">
                             {project.tags.map((t) => (
                                 <li key={t} className="rounded-full border border-border px-4 py-1.5 text-sm text-foreground/80">{t}</li>
                             ))}
                         </ul>
-                    </section>
+                    </div></section>
                 )}
             </div>
 
             {/* Next project */}
             {next && next.id !== project.id && next.slug && (
-                <div className="container mt-32">
-                    <Link href={`/projects/${next.slug}`} className="group block border-t border-border pt-10">
-                        <p className="eyebrow">Next project</p>
-                        <p className="mt-4 flex items-center justify-between gap-6 font-headline text-4xl font-semibold tracking-tight transition-colors group-hover:text-primary md:text-7xl">
+                <div className="panel bg-primary text-primary-foreground">
+                    <Link href={`/projects/${next.slug}`} className="container group block py-14 md:py-20">
+                        <p className="font-medium">Next project</p>
+                        <p className="mt-4 flex items-center justify-between gap-6 display text-[clamp(2.5rem,8vw,8rem)]">
                             {next.title}
                             <ArrowRight className="h-10 w-10 shrink-0 transition-transform duration-500 group-hover:translate-x-2 md:h-16 md:w-16" />
                         </p>

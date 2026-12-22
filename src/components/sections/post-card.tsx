@@ -46,7 +46,7 @@ export function PostCard({ post, featured = false, compact = false, split = fals
                 data-cursor="Read"
                 className={cn('group grid items-center gap-8 lg:grid-cols-12 lg:gap-14', className)}
             >
-                <div data-spotlight className="relative aspect-[16/10] w-full overflow-hidden rounded-3xl border border-border bg-muted lg:col-span-7">
+                <div data-spotlight className="relative aspect-[16/10] w-full overflow-hidden rounded-2xl bg-muted lg:col-span-7">
                     {img ? (
                         <Image
                             src={img}
@@ -60,7 +60,7 @@ export function PostCard({ post, featured = false, compact = false, split = fals
                         <span className="absolute inset-0 bg-gradient-to-br from-primary/15 via-transparent to-transparent" />
                     )}
                 </div>
-                <div className="lg:col-span-5">
+                <div className="px-2 pb-4 lg:col-span-5 lg:py-6 lg:pr-8">
                     <p className="eyebrow flex items-center gap-3">
                         <span className="rounded-full bg-primary/10 px-2.5 py-1 text-primary">Featured</span>
                         {meta}
@@ -85,7 +85,7 @@ export function PostCard({ post, featured = false, compact = false, split = fals
             data-cursor="Read"
             className={cn('group flex flex-col', className)}
         >
-            <div data-spotlight className={cn('relative w-full overflow-hidden rounded-2xl border border-border bg-muted', featured ? 'aspect-[16/10]' : compact ? 'aspect-[16/8]' : 'aspect-[4/3]')}>
+            <div data-spotlight className={cn('relative w-full overflow-hidden rounded-2xl bg-muted', featured ? 'aspect-[16/10]' : compact ? 'aspect-[16/8]' : 'aspect-[4/3]')}>
                 {img ? (
                     <Image
                         src={img}
@@ -99,7 +99,7 @@ export function PostCard({ post, featured = false, compact = false, split = fals
                     <span className="absolute inset-0 bg-gradient-to-br from-primary/15 via-transparent to-transparent" />
                 )}
             </div>
-            <div className="mt-5">
+            <div className="mt-5 px-2">
                 {meta && <p className="eyebrow">{meta}</p>}
                 <h3 className={cn('mt-2 font-headline font-semibold tracking-tight text-foreground transition-colors group-hover:text-primary', featured ? 'text-2xl md:text-3xl' : 'text-xl')}>
                     {post.title}

@@ -90,9 +90,9 @@ export function AdminHeroForm({ initialData }: { initialData: any }) {
     const isUsingDefault = !data.photoUrl;
 
     return (
-        <Card className="rounded-3xl border-border bg-card shadow-none">
+        <Card className="panel rounded-[2rem] border-0 bg-background shadow-none md:p-4">
             <CardHeader className="border-b border-border pb-6 mb-6">
-                <CardTitle className="flex items-center gap-2 font-headline text-2xl font-semibold tracking-tight">
+                <CardTitle className="flex items-center gap-2 font-headline text-3xl font-medium tracking-[-0.04em] md:text-4xl">
                     <User className="h-5 w-5 text-primary" />
                     Hero Section Settings
                 </CardTitle>

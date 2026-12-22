@@ -6,21 +6,18 @@ type Stat = { label: string; value: string | number; detail: string; href: strin
 
 function Heading() {
     return (
-        <div className="eyebrow flex items-center gap-4">
-            <span>Live stats</span>
-            <span className="h-px flex-1 bg-border" />
-        </div>
+        <h2 className="sr-only">Live stats</h2>
     );
 }
 
 /** Same footprint as the real tiles, so nothing jumps when the stats arrive. */
 export function LiveStatsSkeleton() {
     return (
-        <section className="mt-28" aria-busy="true" aria-label="Loading live stats">
+        <section aria-busy="true" aria-label="Loading live stats">
             <Heading />
-            <div className="mt-8 grid gap-px overflow-hidden rounded-3xl border border-border bg-border sm:grid-cols-3">
+            <div className="grid gap-1.5 sm:grid-cols-3">
                 {['GitHub', 'LeetCode', 'Codeforces'].map((label) => (
-                    <div key={label} className="flex flex-col bg-card p-8">
+                    <div key={label} className="panel flex flex-col p-8">
                         <span className="eyebrow">{label}</span>
                         <span className="mt-8 h-14 w-28 animate-pulse rounded-xl bg-muted" />
                         <span className="mt-3 h-4 w-40 animate-pulse rounded bg-muted" />
@@ -65,9 +62,9 @@ export async function LiveStats() {
     if (stats.length === 0) return null;
 
     return (
-        <section className="mt-28">
+        <section>
             <Heading />
-            <div className="mt-8 grid gap-px overflow-hidden rounded-3xl border border-border bg-border sm:grid-cols-3">
+            <div className="grid gap-1.5 sm:grid-cols-3">
                 {stats.map((s, i) => (
                     <a
                         key={s.label}
@@ -77,13 +74,13 @@ export async function LiveStats() {
                         data-reveal="up"
                         style={{ '--i': i } as React.CSSProperties}
                         data-spotlight
-                        className="group flex flex-col bg-card p-8 transition-colors hover:bg-muted/50"
+                        className="panel group flex flex-col p-8 transition-colors duration-500 hover:bg-primary hover:text-primary-foreground hover:[&_*]:text-primary-foreground"
                     >
                         <span className="eyebrow flex items-center justify-between">
                             {s.label}
                             <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
                         </span>
-                        <CountUp value={s.value} className="mt-8 font-headline text-6xl font-semibold tabular-nums tracking-tight" />
+                        <CountUp value={s.value} className="mt-8 font-headline text-7xl font-medium tabular-nums tracking-[-0.055em]" />
                         <span className="mt-2 text-sm text-muted-foreground">{s.detail}</span>
                     </a>
                 ))}

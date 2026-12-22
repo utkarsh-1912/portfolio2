@@ -43,9 +43,9 @@ export function AdminTestimonialsForm({ initialData }: { initialData: any[] }) {
 
     if (editingId) {
         return (
-            <Card className="rounded-3xl border-border bg-card shadow-none animate-in fade-in slide-in-from-bottom-2 duration-300">
+            <Card className="panel rounded-[2rem] border-0 bg-background shadow-none md:p-4 animate-in fade-in slide-in-from-bottom-2 duration-300">
                 <CardHeader className="border-b border-border pb-6 mb-6">
-                    <CardTitle className="flex items-center gap-2 font-headline text-2xl font-semibold tracking-tight">
+                    <CardTitle className="flex items-center gap-2 font-headline text-3xl font-medium tracking-[-0.04em] md:text-4xl">
                         <MessageSquareQuote className="h-5 w-5 text-primary" />
                         {editingId === 'new' ? 'Add Testimonial' : 'Edit Testimonial'}
                     </CardTitle>
@@ -100,10 +100,10 @@ export function AdminTestimonialsForm({ initialData }: { initialData: any[] }) {
     }
 
     return (
-        <Card className="rounded-3xl border-border bg-card shadow-none">
+        <Card className="panel rounded-[2rem] border-0 bg-background shadow-none md:p-4">
             <CardHeader className="mb-6 flex flex-col items-center justify-between border-b border-border pb-6 sm:flex-row">
                 <div>
-                    <CardTitle className="flex items-center gap-2 font-headline text-2xl font-semibold tracking-tight">
+                    <CardTitle className="flex items-center gap-2 font-headline text-3xl font-medium tracking-[-0.04em] md:text-4xl">
                         <MessageSquareQuote className="h-5 w-5 text-primary" /> Testimonials
                     </CardTitle>
                     <CardDescription>Recommendations shown on the home page.</CardDescription>

@@ -173,12 +173,17 @@ export function ChromeMark({ scroll = 'leave', className }: { scroll?: 'leave' |
             }
             frame = requestAnimationFrame(loop);
         };
+        // Resizes and theme changes come in bursts: repaint once, on the next frame, and only if on screen
+        let queued = 0;
+        const redraw = () => {
+            if (visible && !queued) queued = requestAnimationFrame(() => { queued = 0; draw(); });
+        };
         const sync = () => {
             cancelAnimationFrame(frame);
             frame = 0;
             last = 0;
             if (!visible) return;
-            if (still.matches) draw();
+            if (still.matches) redraw();
             else frame = requestAnimationFrame(loop);
         };
 
@@ -191,12 +196,10 @@ export function ChromeMark({ scroll = 'leave', className }: { scroll?: 'leave' |
 
         paint();
         resize();
-        draw();
-        setLive(true);
 
-        const io = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; sync(); });
-        const ro = new ResizeObserver(() => { resize(); draw(); });
-        const theme = new MutationObserver(() => { paint(); draw(); });
+        const io = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; sync(); if (visible) setLive(true); }, { rootMargin: '100px' });
+        const ro = new ResizeObserver(() => { resize(); redraw(); });
+        const theme = new MutationObserver(() => { paint(); redraw(); });
         io.observe(canvas);
         ro.observe(canvas);
         theme.observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'data-experience'] });
@@ -205,6 +208,7 @@ export function ChromeMark({ scroll = 'leave', className }: { scroll?: 'leave' |
         window.addEventListener('pointermove', onPointer, { passive: true });
         return () => {
             cancelAnimationFrame(frame);
+            cancelAnimationFrame(queued);
             io.disconnect();
             ro.disconnect();
             theme.disconnect();

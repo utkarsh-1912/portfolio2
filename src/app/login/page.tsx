@@ -6,8 +6,9 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
-import { Lock, ArrowLeft } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
+import { ChromeMark } from '@/components/ui/chrome-mark';
 
 function LoginForm() {
     const [password, setPassword] = useState('');
@@ -91,7 +92,7 @@ function LoginForm() {
                 </div>
             )}
             {error && <p role="alert" className="rounded-xl bg-destructive/10 p-3 text-center text-sm text-destructive">{error}</p>}
-            <Button type="submit" className="h-12 w-full rounded-full bg-foreground text-background hover:bg-foreground/90" disabled={isLoading}>
+            <Button type="submit" className="h-12 w-full rounded-full" disabled={isLoading}>
                 {isLoading ? 'Signing in…' : 'Sign in'}
             </Button>
             <Link href="/" className="flex items-center justify-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground">
@@ -103,13 +104,11 @@ function LoginForm() {
 
 export default function LoginPage() {
     return (
-        <div className="flex min-h-screen items-center justify-center bg-background p-4">
-            <Card className="w-full max-w-sm rounded-3xl border-border bg-card shadow-xl animate-in fade-in zoom-in-95 duration-500">
+        <div className="flex min-h-screen flex-col items-center justify-center bg-[hsl(var(--canvas))] p-4">
+            <ChromeMark className="-mb-14 w-72 sm:w-96" />
+            <Card className="panel z-10 max-w-sm rounded-[2rem] border-0 bg-background shadow-none animate-in fade-in zoom-in-95 duration-500">
                 <CardHeader className="space-y-2 pb-6 pt-8">
-                    <div className="mb-2 flex h-11 w-11 items-center justify-center rounded-full bg-muted">
-                        <Lock className="h-4 w-4" />
-                    </div>
-                    <CardTitle className="font-headline text-3xl font-semibold tracking-tight">Admin sign in</CardTitle>
+                    <CardTitle className="display text-5xl">Admin sign in</CardTitle>
                     <CardDescription>Manage the content of your portfolio.</CardDescription>
                 </CardHeader>
                 <CardContent className="pb-8">

@@ -1,19 +1,25 @@
+import Image from 'next/image';
+import profileImage from '@/app/profile.jpg';
+import { skipOptimization } from '@/lib/images';
 import { SectionHeading } from '@/components/ui/section-heading';
 import { RevealObserver } from '@/components/ui/reveal-observer';
 import { CertificationCard } from './certifications';
 import { SplitWords } from '@/components/ui/split-words';
 
-export function AboutPageClient({ about, skills, certifications = [], liveStats }: { about: any; skills: any[]; certifications?: any[]; liveStats?: React.ReactNode }) {
+export function AboutPageClient({ about, skills, certifications = [], liveStats, photoUrl }: { photoUrl?: string | null; about: any; skills: any[]; certifications?: any[]; liveStats?: React.ReactNode }) {
   const paragraphs: string[] = about?.paragraphs ?? [];
   const [lead, ...rest] = paragraphs;
 
   return (
-    <div className="container py-16 md:py-24">
-      <SectionHeading as="h1" label="About" title="Hello, I'm Utkarsh" />
+    <div className="panels">
+      <div className="grid gap-1.5 lg:grid-cols-12">
+      <div className="panel page-head pb-14 md:pb-20 lg:col-span-8">
+      <div className="container">
+      <SectionHeading as="h1" label="About" title="Hello, I'm Utkarsh" className="[&_h1]:md:col-span-12" />
 
       {/* Bio */}
-      <div className="grid gap-12 md:grid-cols-12">
-        <div className="md:col-span-8">
+      <div>
+        <div>
           {lead && (
             <SplitWords text={lead} className="font-headline text-2xl font-medium leading-snug tracking-tight md:text-4xl" />
           )}
@@ -24,13 +30,19 @@ export function AboutPageClient({ about, skills, certifications = [], liveStats 
           </div>
         </div>
       </div>
+      </div>
+      </div>
+      <div className="panel min-h-[26rem] w-auto bg-muted lg:col-span-4 lg:mt-[4.25rem]">
+        <Image src={photoUrl || profileImage} alt="Portrait of Utkarsh Gupta" fill priority sizes="(min-width: 1024px) 33vw, 100vw" className="object-cover object-[50%_30%]" unoptimized={skipOptimization(photoUrl)} />
+      </div>
+      </div>
 
       {/* Live coding stats (streamed in separately; see components/sections/live-stats.tsx) */}
       {liveStats}
 
       {/* Certifications */}
       {certifications.length > 0 && (
-        <section id="profile-credentials" className="mt-28">
+        <section id="profile-credentials" className="panel py-14 md:py-20"><div className="container">
           <div data-reveal="up" className="eyebrow flex items-center gap-4">
             <span>Certifications</span>
             <span className="h-px flex-1 bg-border" />
@@ -42,12 +54,12 @@ export function AboutPageClient({ about, skills, certifications = [], liveStats 
               </div>
             ))}
           </div>
-        </section>
+        </div></section>
       )}
 
       {/* Skills */}
       {skills.length > 0 && (
-        <section id="profile-skills" className="mt-28">
+        <section id="profile-skills" className="panel py-14 md:py-20"><div className="container">
           <div data-reveal="up" className="eyebrow flex items-center gap-4">
             <span>Skills &amp; tools</span>
             <span className="h-px flex-1 bg-border" />
@@ -71,7 +83,7 @@ export function AboutPageClient({ about, skills, certifications = [], liveStats 
               </div>
             ))}
           </div>
-        </section>
+        </div></section>
       )}
 
       <RevealObserver />

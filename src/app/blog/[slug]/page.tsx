@@ -61,7 +61,7 @@ export default async function ArticlePage({ params, searchParams }: Props) {
     const meta = [date, `${readingTime(post.content)} min read`, ...(post.tags ?? []).slice(0, 3)].filter(Boolean).join(' · ');
 
     return (
-        <article className="research-article pb-24">
+        <article className="research-article panels">
             <JsonLd data={articleSchema(post)} />
             {includeDrafts && post.status !== 'active' && (
                 <div className="sticky top-20 z-40 mx-auto mt-2 w-fit rounded-full bg-foreground px-4 py-1.5 text-xs text-background">
@@ -69,28 +69,28 @@ export default async function ArticlePage({ params, searchParams }: Props) {
                 </div>
             )}
 
-            <header className="container max-w-4xl pt-12 md:pt-20">
+            <header className="panel page-head pb-14 md:pb-20"><div className="container">
                 <Link href="/blog" className="group inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground">
                     <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-0.5" /> All writing
                 </Link>
                 <p data-reveal="up" className="eyebrow mt-10">{meta}</p>
-                <SplitText as="h1" text={post.title} className="mt-5 block font-headline text-4xl font-semibold leading-[1] tracking-tight sm:text-6xl" />
-                <p data-reveal="up" style={{ '--i': 2 } as React.CSSProperties} className="mt-8 text-xl leading-relaxed text-muted-foreground">
+                <SplitText as="h1" text={post.title} className="mt-5 display block max-w-6xl text-[clamp(2.5rem,7.5vw,7.5rem)]" />
+                <p data-reveal="up" style={{ '--i': 2 } as React.CSSProperties} className="mt-8 max-w-3xl text-xl leading-relaxed text-muted-foreground">
                     {post.description}
                 </p>
-            </header>
+            </div></header>
 
             {img && (
-                <div className="container mt-14 max-w-5xl">
-                    <div data-reveal="unclip" className="relative aspect-[16/9] overflow-hidden rounded-3xl border border-border bg-muted">
-                        <Image src={img} alt="" fill priority sizes="(min-width: 1024px) 1024px, 100vw" className="object-cover" unoptimized={skipOptimization(img)} />
+                <div className="panel p-3 sm:p-4">
+                    <div data-reveal="unclip" className="relative aspect-[16/9] overflow-hidden rounded-2xl bg-muted">
+                        <Image src={img} alt="" fill priority sizes="100vw" className="object-cover" unoptimized={skipOptimization(img)} />
                     </div>
                 </div>
             )}
 
             <ReadingProgress targetId="article-body" />
 
-            <div className="container mt-16 grid max-w-6xl gap-12 lg:grid-cols-[1fr_220px]">
+            <div className="panel py-14 md:py-20"><div className="container grid max-w-6xl gap-12 lg:grid-cols-[1fr_220px]">
                 <div id="article-body" className="min-w-0 max-w-3xl">
                     <Markdown>{post.content}</Markdown>
                 </div>
@@ -99,26 +99,26 @@ export default async function ArticlePage({ params, searchParams }: Props) {
                 {toc.length >= 3 && (
                     <TableOfContents items={toc} />
                 )}
-            </div>
+            </div></div>
 
             {/* Previous / next on-site article */}
-            <nav aria-label="More articles" className="container mt-24 max-w-6xl">
-                <div className="grid gap-6 border-t border-border pt-10 sm:grid-cols-2">
+            <nav aria-label="More articles">
+                <div className="grid gap-1.5 sm:grid-cols-2">
                     {prev ? (
-                        <Link href={`/blog/${prev.slug}`} className="group block">
+                        <Link href={`/blog/${prev.slug}`} className="panel group block p-8 md:p-10">
                             <span className="eyebrow inline-flex items-center gap-1"><ArrowLeft className="h-3 w-3" /> Previous</span>
-                            <span className="mt-2 block font-headline text-2xl font-semibold tracking-tight transition-colors group-hover:text-primary">{prev.title}</span>
+                            <span className="mt-2 block font-headline text-3xl font-medium tracking-[-0.035em] transition-colors group-hover:text-primary">{prev.title}</span>
                         </Link>
                     ) : (
-                        <Link href="/blog" className="group block">
+                        <Link href="/blog" className="panel group block p-8 md:p-10">
                             <span className="eyebrow inline-flex items-center gap-1"><ArrowLeft className="h-3 w-3" /> Back</span>
-                            <span className="mt-2 block font-headline text-2xl font-semibold tracking-tight transition-colors group-hover:text-primary">All writing</span>
+                            <span className="mt-2 block font-headline text-3xl font-medium tracking-[-0.035em] transition-colors group-hover:text-primary">All writing</span>
                         </Link>
                     )}
                     {next && (
-                        <Link href={`/blog/${next.slug}`} className="group block sm:text-right">
+                        <Link href={`/blog/${next.slug}`} className="panel group block p-8 sm:text-right md:p-10">
                             <span className="eyebrow inline-flex items-center gap-1">Next <ArrowRight className="h-3 w-3" /></span>
-                            <span className="mt-2 block font-headline text-2xl font-semibold tracking-tight transition-colors group-hover:text-primary">{next.title}</span>
+                            <span className="mt-2 block font-headline text-3xl font-medium tracking-[-0.035em] transition-colors group-hover:text-primary">{next.title}</span>
                         </Link>
                     )}
                 </div>

@@ -78,9 +78,9 @@ function SidebarContent({ currentTab, onNavigate }: { currentTab: string; onNavi
                                             onClick={onNavigate}
                                             aria-current={isActive ? 'page' : undefined}
                                             className={cn(
-                                                'flex items-center gap-3 rounded-xl px-3 py-2 text-sm transition-colors',
+                                                'flex items-center gap-3 rounded-full px-3.5 py-2 text-sm transition-colors',
                                                 isActive
-                                                    ? 'bg-foreground text-background'
+                                                    ? 'bg-primary text-primary-foreground'
                                                     : 'text-muted-foreground hover:bg-muted hover:text-foreground'
                                             )}
                                         >
@@ -99,7 +99,7 @@ function SidebarContent({ currentTab, onNavigate }: { currentTab: string; onNavi
                 <Link
                     href="/"
                     target="_blank"
-                    className="flex items-center gap-3 rounded-xl px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                    className="flex items-center gap-3 rounded-full px-3.5 py-2 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
                 >
                     <ArrowUpRight className="h-4 w-4" />
                     View site
@@ -107,7 +107,7 @@ function SidebarContent({ currentTab, onNavigate }: { currentTab: string; onNavi
                 <button
                     type="button"
                     onClick={handleLogout}
-                    className="flex w-full items-center gap-3 rounded-xl px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
+                    className="flex w-full items-center gap-3 rounded-full px-3.5 py-2 text-sm text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
                 >
                     <LogOut className="h-4 w-4" />
                     Log out
@@ -134,7 +134,7 @@ export function AdminSidebar() {
     return (
         <>
             {/* Mobile top bar */}
-            <div className="z-20 flex w-full items-center justify-between border-b border-border bg-background/80 px-4 py-3 backdrop-blur md:hidden">
+            <div className="panel z-20 flex shrink-0 items-center justify-between px-4 py-2 md:hidden">
                 <Link href="/admin" className="flex items-center gap-2">
                     <LogoMark />
                     <span className="font-headline text-lg font-semibold tracking-tight">Admin</span>
@@ -156,7 +156,7 @@ export function AdminSidebar() {
             </div>
 
             {/* Desktop sidebar */}
-            <aside className="z-10 hidden h-full w-64 shrink-0 flex-col border-r border-border bg-card md:flex">
+            <aside className="panel z-10 hidden h-full !w-64 shrink-0 flex-col md:flex">
                 <SidebarContent currentTab={currentTab} />
             </aside>
         </>

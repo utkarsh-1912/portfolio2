@@ -42,7 +42,7 @@ export function ProjectCard({ project, variant = 'grid', onOpen }: { project: Pr
         <article className={cn('group flex h-full flex-col', lead && 'p-3 sm:p-4')}>
             {/* Visuals are plain decoration; an invisible full-size button on top is the control,
                 so its accessible name ("Open details for …") matches what it contains */}
-            <div data-spotlight data-cover={project.id} className={cn('relative aspect-[16/10] w-full overflow-hidden rounded-2xl bg-muted', lead ? 'lg:aspect-auto lg:min-h-0 lg:flex-1' : 'border border-border')}>
+            <div data-spotlight data-cover={project.id} className={cn('relative aspect-[16/10] w-full overflow-hidden rounded-2xl bg-muted', lead && 'lg:aspect-auto lg:min-h-0 lg:flex-1')}>
                 {img ? (
                     <Image
                         src={img}
@@ -66,7 +66,7 @@ export function ProjectCard({ project, variant = 'grid', onOpen }: { project: Pr
                 </button>
             </div>
 
-            <div className={cn('mt-5 flex flex-col', lead ? 'px-2 pb-3 lg:grid lg:grid-cols-12 lg:gap-x-8' : 'flex-1')}>
+            <div className={cn('mt-5 flex flex-col', lead ? 'px-2 pb-3 lg:grid lg:grid-cols-12 lg:gap-x-8' : 'flex-1 px-2')}>
                 <div className={cn('flex items-start justify-between gap-4', lead && 'lg:col-span-5')}>
                     <h3
                         className={cn(

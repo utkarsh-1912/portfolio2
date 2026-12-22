@@ -27,11 +27,11 @@ function PageEditor({ page }: { page: Page }) {
     };
 
     return (
-        <Card className="rounded-3xl border-border bg-card shadow-none">
+        <Card className="panel rounded-[2rem] border-0 bg-background shadow-none md:p-4">
             <form onSubmit={save}>
                 <CardHeader className="mb-6 flex flex-col gap-3 border-b border-border pb-6 sm:flex-row sm:items-center sm:justify-between">
                     <div>
-                        <CardTitle className="flex items-center gap-2 font-headline text-2xl font-semibold tracking-tight">
+                        <CardTitle className="flex items-center gap-2 font-headline text-3xl font-medium tracking-[-0.04em] md:text-4xl">
                             <FileText className="h-5 w-5 text-primary" /> /{page.slug}
                         </CardTitle>
                         <CardDescription>

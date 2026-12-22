@@ -66,9 +66,9 @@ export function AdminContactsView({ initialData }: { initialData: Contact[] }) {
     const displayContacts = [...unread, ...read, ...resolved];
 
     return (
-        <div className="space-y-6 animate-in fade-in duration-500">
+        <div className="panel space-y-6 p-6 animate-in fade-in duration-500 md:p-10">
             <div className="flex flex-col gap-2">
-                <h2 className="text-3xl font-bold font-headline text-primary tracking-tight">Contact Tickets</h2>
+                <h2 className="font-headline text-3xl font-medium tracking-[-0.04em] md:text-4xl">Messages</h2>
                 <p className="text-muted-foreground text-lg">Manage incoming inquiries and responses.</p>
             </div>
 
@@ -145,7 +145,7 @@ export function AdminContactsView({ initialData }: { initialData: Contact[] }) {
                                     </div>
                                 )}
                             </CardContent>
-                            <CardFooter className="pt-0 flex justify-end gap-2">
+                            <CardFooter className="pt-0 flex flex-wrap justify-end gap-2">
                                 {replyingTo !== contact.id && (
                                     <Button size="sm" variant="outline" className="text-primary border-border hover:bg-muted" onClick={() => setReplyingTo(contact.id)} disabled={isPending}>
                                         <CornerDownRight className="w-4 h-4 mr-2" /> Reply

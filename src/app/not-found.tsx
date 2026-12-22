@@ -5,7 +5,7 @@ export default function NotFound() {
     return (
         <div className="container flex min-h-[80svh] flex-col justify-center py-24">
             <p className="eyebrow">Error 404</p>
-            <h1 className="mt-6 font-headline text-[22vw] font-semibold leading-[0.8] tracking-tighter text-foreground md:text-[14rem]">
+            <h1 className="mt-6 display text-[26vw] text-foreground md:text-[18rem]">
                 Lost<span className="text-primary">.</span>
             </h1>
             <p className="mt-8 max-w-md text-lg text-muted-foreground">

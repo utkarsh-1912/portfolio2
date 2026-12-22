@@ -1,7 +1,8 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { Search } from 'lucide-react';
+import Link from 'next/link';
+import { ArrowUpRight, Search } from 'lucide-react';
 import { ProjectModal, type ProjectModalData } from '@/components/ui/project-modal';
 import { SectionHeading } from '@/components/ui/section-heading';
 import { RevealObserver } from '@/components/ui/reveal-observer';
@@ -43,7 +44,8 @@ export function ProjectsPageClient({ projects }: { projects: ProjectCardData[] }
         );
 
     return (
-        <div className="container py-16 md:py-24">
+        <div className="panels">
+          <div className="panel page-head pb-14 md:pb-20 !pb-8"><div className="container">
             <SectionHeading
                 as="h1"
                 label="Projects"
@@ -53,7 +55,7 @@ export function ProjectsPageClient({ projects }: { projects: ProjectCardData[] }
 
 
             {/* Filters */}
-            <div className="mb-14 flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
+            <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
                 <div className="flex flex-wrap gap-2">
                     <button type="button" aria-pressed={!activeTag} onClick={() => setActiveTag(null)} className={chip(!activeTag)}>
                         All
@@ -77,21 +79,38 @@ export function ProjectsPageClient({ projects }: { projects: ProjectCardData[] }
                 </label>
             </div>
 
-            <p className="eyebrow mb-8" aria-live="polite">
+            <p className="eyebrow mt-8" aria-live="polite">
                 {filtered.length} result{filtered.length !== 1 ? 's' : ''}
                 {activeTag ? ` · ${activeTag}` : ''}
             </p>
+          </div></div>
 
-            <div className="grid grid-cols-1 gap-x-8 gap-y-16 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2 lg:grid-cols-3">
                 {filtered.map((project, idx) => (
-                    <div key={project.id} data-reveal="up" style={{ '--i': idx % 3 } as React.CSSProperties}>
+                    <div key={project.id} data-reveal="up" style={{ '--i': idx % 3 } as React.CSSProperties} className="panel p-3 pb-5">
                         <ProjectCard project={project} onOpen={() => openFromCover(project.id, () => setSelected(project))} />
                     </div>
                 ))}
+                {/* Takes up whatever is left of the last row, so the grid never ends in a gap */}
+                {filtered.length > 0 && (
+                    <Link
+                        href="/#contact"
+                        data-track="cta_get_in_touch"
+                        data-track-label="projects"
+                        className={cn(
+                            'panel group flex min-h-[14rem] flex-col justify-between gap-10 bg-primary p-6 text-primary-foreground sm:p-8',
+                            filtered.length % 2 === 0 && 'sm:col-span-2',
+                            ['lg:col-span-3', 'lg:col-span-2', 'lg:col-span-1'][filtered.length % 3]
+                        )}
+                    >
+                        <ArrowUpRight className="h-8 w-8 self-end transition-transform duration-500 group-hover:-translate-y-1 group-hover:translate-x-1" aria-hidden="true" />
+                        <span className="display text-[clamp(2.25rem,4.5vw,4.5rem)]">Let&apos;s build the next one</span>
+                    </Link>
+                )}
             </div>
 
             {filtered.length === 0 && (
-                <div className="rounded-3xl border border-dashed border-border py-24 text-center text-muted-foreground">
+                <div className="panel py-24 text-center text-muted-foreground">
                     No projects match that filter.
                 </div>
             )}

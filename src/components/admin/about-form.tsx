@@ -233,11 +233,11 @@ export function AdminAboutForm({ initialData, skillsData }: { initialData: any; 
     };
 
     return (
-        <div className="space-y-8">
+        <div className="panels">
             {/* ── Bio Paragraphs ── */}
-            <Card className="rounded-3xl border-border bg-card shadow-none">
+            <Card className="panel rounded-[2rem] border-0 bg-background shadow-none md:p-4">
                 <CardHeader className="border-b border-border pb-6 mb-4">
-                    <CardTitle className="flex items-center gap-2 font-headline text-2xl font-semibold tracking-tight">
+                    <CardTitle className="flex items-center gap-2 font-headline text-3xl font-medium tracking-[-0.04em] md:text-4xl">
                         <UserCircle className="h-5 w-5 text-primary" />
                         About Identity
                     </CardTitle>
@@ -290,11 +290,11 @@ export function AdminAboutForm({ initialData, skillsData }: { initialData: any; 
             </Card>
 
             {/* ── Skills Manager ── */}
-            <Card className="rounded-3xl border-border bg-card shadow-none">
+            <Card className="panel rounded-[2rem] border-0 bg-background shadow-none md:p-4">
                 <CardHeader className="pb-4 border-b border-border">
                     <div className="flex items-center justify-between">
                         <div>
-                            <CardTitle className="flex items-center gap-2 font-headline text-2xl font-semibold tracking-tight">
+                            <CardTitle className="flex items-center gap-2 font-headline text-3xl font-medium tracking-[-0.04em] md:text-4xl">
                                 <Cpu className="h-5 w-5 text-primary" />
                                 Skills
                             </CardTitle>

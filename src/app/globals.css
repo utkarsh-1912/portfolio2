@@ -105,6 +105,20 @@
     line-height: 0.9;
     letter-spacing: -0.055em;
   }
+  /* Pages other than home: tucked under the floating header, whose height the first panel leaves clear */
+  .page-shell {
+    margin-top: -4.25rem;
+    padding: 0.375rem;
+  }
+  .page-shell:not(:has(.panels)) {
+    margin: calc(0.375rem - 4.25rem) 0.375rem 0.375rem;
+    padding: 4.25rem 0 0;
+    border-radius: 2rem;
+    background: hsl(var(--background));
+  }
+  .page-head {
+    padding-top: 8.5rem;
+  }
   .hero-grid {
     display: grid;
     gap: 1.75rem 2rem;
