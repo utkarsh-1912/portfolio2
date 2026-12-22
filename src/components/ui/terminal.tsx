@@ -513,7 +513,7 @@ export function TerminalUI({ data }: { data?: TerminalData }) {
                     onClick={() => setIsOpen(true)}
                     title="Open terminal (Ctrl + `)"
                     data-magnetic
-                    className="terminal-launcher fixed bottom-6 right-6 z-[100] flex h-12 w-12 items-center justify-center rounded-full border border-border bg-foreground text-background shadow-lg"
+                    className="terminal-launcher fixed bottom-6 right-4 sm:right-6 z-[100] flex h-12 w-12 items-center justify-center rounded-full border border-border bg-foreground text-background shadow-lg"
                 >
                     <SquareTerminal className="terminal-launcher-icon h-[22px] w-[22px]" strokeWidth={1.7} aria-hidden="true" />
                     <span className="sr-only">Open terminal</span>

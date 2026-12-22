@@ -20,7 +20,7 @@ const PAGES: [RegExp, string][] = [
 let requests = 0;
 /** Market Data Request (35=V): a one-off snapshot of one symbol. */
 const look = (name: string, id: string) =>
-    record('V', `You're reading ${name}`, [[262, `R${++requests}`], [263, 0], [264, 0], [267, 1], [269, 2], [146, 1], [55, symbol(id)]]);
+    record('V', `Reading ${name}`, [[262, `R${++requests}`], [263, 0], [264, 0], [267, 1], [269, 2], [146, 1], [55, symbol(id)]]);
 
 /** Records what the visitor does as FIX messages: the sections and pages they reach, and theme changes. */
 function useRecorder(enabled: boolean) {
@@ -99,7 +99,7 @@ export function SessionTape() {
     return (
         <div className="fixed bottom-6 left-4 z-[90] sm:left-6">
             {open && (
-                <section aria-label="Session log" className="absolute bottom-14 left-0 flex max-h-[min(34rem,70svh)] w-[min(32rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-3xl border border-border bg-background shadow-2xl animate-in fade-in slide-in-from-bottom-3 duration-300">
+                <section aria-label="Session log" className="absolute bottom-[3.75rem] left-0 flex max-h-[min(34rem,70svh)] w-[min(32rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-3xl border border-border bg-background shadow-2xl animate-in fade-in slide-in-from-bottom-3 duration-300">
                     <header className="flex items-start justify-between gap-4 border-b border-border p-5">
                         <div>
                             <h2 className="font-headline text-xl font-medium tracking-[-0.03em]">Your visit, as a FIX session</h2>
@@ -145,7 +145,7 @@ export function SessionTape() {
                 type="button"
                 aria-expanded={open}
                 onClick={() => setOpen(!open)}
-                className="flex h-10 max-w-[calc(100vw-7rem)] items-center gap-2.5 rounded-full border border-border bg-background/90 pl-3 pr-4 text-sm shadow-lg backdrop-blur-xl transition-colors hover:border-foreground/40"
+                className="flex h-12 max-w-[calc(100vw-5.75rem)] items-center gap-2.5 rounded-full border border-border bg-background/90 pl-3 pr-5 text-sm shadow-lg backdrop-blur-xl transition-colors hover:border-foreground/40"
             >
                 <span className="shrink-0 rounded-full bg-primary px-2 py-0.5 font-mono text-xs text-primary-foreground">35={last.type}</span>
                 {/* Keyed, so each new message slides in */}
