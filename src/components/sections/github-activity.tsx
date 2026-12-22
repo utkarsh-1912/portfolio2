@@ -64,11 +64,11 @@ export async function GitHubActivitySection() {
     });
 
     return (
-        <section aria-labelledby="github-activity-title" className="band relative w-full py-20 md:py-24">
+        <section aria-labelledby="github-activity-title" className="panel band py-16 md:py-24">
             <div className="container">
                 <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
                     <div>
-                        <h2 id="github-activity-title" data-reveal="up" className="font-headline text-4xl font-semibold tracking-tight sm:text-5xl">
+                        <h2 id="github-activity-title" data-reveal="up" className="display max-w-5xl text-[clamp(2.25rem,5.6vw,5.5rem)]">
                             {calendar.total.toLocaleString('en-US')} GitHub contributions in the last year
                         </h2>
                     </div>

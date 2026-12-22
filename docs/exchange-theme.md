@@ -5,7 +5,7 @@ The third appearance option, after Light and Dark. The header button cycles **Li
 It uses the same pages, layout and components as the other themes. Only three things differ:
 
 - **Palette:** navy and amber tokens in `src/app/exchange.css`.
-- **Hero visual:** a simulated order book (`src/components/exchange/market-demo.tsx`) replaces the portrait. It replays a deterministic synthetic feed, not live market data. The code is only downloaded while the theme is on, and with reduced motion it waits for Play or Step.
+- **Hero visual:** a simulated order book (`src/components/exchange/market-demo.tsx`) replaces the chrome mark. It replays a deterministic synthetic feed, not live market data. The code is only downloaded while the theme is on, and with reduced motion it waits for Play or Step.
 - **Greeting:** ನಮಸ್ಕಾರ (Kannada) instead of "Hi".
 
 ## Working on it

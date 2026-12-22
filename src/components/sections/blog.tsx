@@ -11,7 +11,7 @@ export async function BlogSection() {
   if (posts.length === 0) return null;
 
   return (
-    <section id="blog" className="relative w-full border-t border-border py-20 md:py-28">
+    <section id="blog" className="panel py-16 md:py-24">
       <div className="container">
         <SectionHeading title="Writing" className="mb-8 md:mb-10">
           <Link href="/blog" className="group mt-5 inline-flex items-center gap-2 text-base font-medium">

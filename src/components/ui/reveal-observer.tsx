@@ -23,7 +23,11 @@ export function RevealObserver() {
     );
 
     const scan = (root: ParentNode) => {
-      root.querySelectorAll('[data-reveal]:not([data-in])').forEach((el) => io.observe(el));
+      root.querySelectorAll('[data-reveal]:not([data-in])').forEach((el) => {
+        // The hero always plays on arrival, even the parts near the bottom edge of the screen
+        if (el.closest('#hero')) el.setAttribute('data-in', '');
+        else io.observe(el);
+      });
     };
 
     const mo = new MutationObserver((mutations) => {

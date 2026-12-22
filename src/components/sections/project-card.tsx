@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { ArrowRight, ArrowUpRight, Images, Star } from 'lucide-react';
 import { resolveImage, hasLink, skipOptimization, projectSlides } from '@/lib/images';
 import { cn } from '@/lib/utils';
+import { TileCover } from '@/components/ui/tile-cover';
 import { ProjectPlaceholder } from './project-placeholder';
 
 export type ProjectCardData = {
@@ -20,17 +21,16 @@ export type ProjectCardData = {
     githubStats?: { stargazers_count: number; forks_count: number; language?: string | null } | null;
 };
 
-type Variant = 'grid' | 'half' | 'lead';
+type Variant = 'grid' | 'lead';
 
 const SIZES: Record<Variant, string> = {
     grid: '(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw',
-    half: '(min-width: 768px) 50vw, 100vw',
-    lead: '(min-width: 1024px) 66vw, 100vw',
+    lead: '100vw',
 };
 
 /**
- * Project card. `grid` is the /projects archive; `half` and `lead` are the larger home page
- * versions (`lead` sets the text beside a two-thirds-width image on wide screens).
+ * Project card. `grid` is the /projects archive; `lead` fills a full-height panel on the home
+ * page, with a wide cover above a row of title, description and links.
  */
 export function ProjectCard({ project, variant = 'grid', onOpen }: { project: ProjectCardData; variant?: Variant; onOpen: () => void }) {
     const img = resolveImage(project.imageUrl);
@@ -39,10 +39,10 @@ export function ProjectCard({ project, variant = 'grid', onOpen }: { project: Pr
     const lead = variant === 'lead';
 
     return (
-        <article className={cn('group flex h-full flex-col', lead && 'lg:grid lg:grid-cols-12 lg:items-end lg:gap-10')}>
+        <article className={cn('group flex h-full flex-col', lead && 'p-3 sm:p-4')}>
             {/* Visuals are plain decoration; an invisible full-size button on top is the control,
                 so its accessible name ("Open details for …") matches what it contains */}
-            <div data-spotlight className={cn('relative aspect-[16/10] w-full overflow-hidden rounded-2xl border border-border bg-muted', lead && 'lg:col-span-8')}>
+            <div data-spotlight data-cover={project.id} className={cn('relative aspect-[16/10] w-full overflow-hidden rounded-2xl bg-muted', lead ? 'lg:aspect-auto lg:min-h-0 lg:flex-1' : 'border border-border')}>
                 {img ? (
                     <Image
                         src={img}
@@ -55,6 +55,7 @@ export function ProjectCard({ project, variant = 'grid', onOpen }: { project: Pr
                 ) : (
                     <ProjectPlaceholder title={project.title} />
                 )}
+                {lead && <TileCover />}
                 {extra > 0 && (
                     <span aria-hidden="true" className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full bg-background/90 px-2.5 py-1 text-xs text-foreground">
                         <Images className="h-3 w-3" /> +{extra}
@@ -65,14 +66,13 @@ export function ProjectCard({ project, variant = 'grid', onOpen }: { project: Pr
                 </button>
             </div>
 
-            <div className={cn('mt-5 flex flex-1 flex-col', lead && 'lg:col-span-4 lg:mt-0')}>
-                <div className="flex items-start justify-between gap-4">
+            <div className={cn('mt-5 flex flex-col', lead ? 'px-2 pb-3 lg:grid lg:grid-cols-12 lg:gap-x-8' : 'flex-1')}>
+                <div className={cn('flex items-start justify-between gap-4', lead && 'lg:col-span-5')}>
                     <h3
                         className={cn(
                             'font-headline font-semibold tracking-tight text-foreground',
                             variant === 'grid' && 'text-xl',
-                            variant === 'half' && 'text-2xl md:text-3xl',
-                            lead && 'text-3xl md:text-5xl'
+                            lead && 'break-words text-4xl font-medium tracking-[-0.045em] lg:text-[clamp(2.5rem,4.4vw,5rem)] lg:leading-[0.95]'
                         )}
                     >
                         {project.title}
@@ -83,11 +83,11 @@ export function ProjectCard({ project, variant = 'grid', onOpen }: { project: Pr
                         </span>
                     )}
                 </div>
-                <p className={cn('mt-2 leading-relaxed text-muted-foreground', variant === 'grid' ? 'line-clamp-3 text-sm' : 'line-clamp-4 text-base', lead && 'mt-4 lg:line-clamp-none')}>
+                <p className={cn('mt-2 leading-relaxed text-muted-foreground', variant === 'grid' ? 'line-clamp-3 text-sm' : 'line-clamp-4 text-base', lead && 'mt-4 lg:col-span-5 lg:col-start-6 lg:row-start-1 lg:mt-1')}>
                     {project.description}
                 </p>
-                <p className="mt-3 text-sm text-foreground/80">{project.tags.slice(0, lead ? 6 : 4).join(', ')}</p>
-                <div className="mt-auto flex flex-wrap gap-x-5 gap-y-2 pt-5 text-sm">
+                <p className={cn('mt-3 text-sm text-foreground/80', lead && 'lg:col-span-5 lg:col-start-6')}>{project.tags.slice(0, lead ? 6 : 4).join(', ')}</p>
+                <div className={cn('mt-auto flex flex-wrap gap-x-5 gap-y-2 pt-5 text-sm', lead && 'lg:col-span-2 lg:col-start-11 lg:row-start-1 lg:mb-auto lg:mt-1 lg:flex-col lg:items-end lg:pr-2 lg:pt-0 lg:text-base')}>
                     {project.slug && (
                         <Link href={`/projects/${project.slug}`} data-track="case_study_open" className="inline-flex items-center gap-1 font-medium text-foreground transition-colors hover:text-primary">
                             <span className="link-draw">Case study</span> <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />

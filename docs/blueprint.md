@@ -13,7 +13,7 @@
 
 - Primary color: Deep Indigo (#3F51B5) to convey professionalism and creativity.
 - Background color: Light Gray (#EEEEEE) for a clean, modern backdrop. Desaturated, but visibly of the same hue as the Indigo.
-- Font pairing: 'Space Grotesk' (sans-serif) for headlines, and 'Inter' (sans-serif) for body text.
+- Font pairing: 'Inter Tight' (sans-serif) for headlines, and 'Inter' (sans-serif) for body text.
 - Use a set of minimalist line icons for skills, technologies, and navigation.
 - Implement a clean, grid-based layout with clear visual hierarchy for easy navigation.
 - Subtle transitions and animations on hover and page transitions to enhance user experience.

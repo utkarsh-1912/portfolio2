@@ -6,6 +6,7 @@ import { cn } from '@/lib/utils';
 import { ThemeProvider } from '@/components/theme-provider';
 import { SiteHeader } from '@/components/layout/site-header';
 import { SiteFooter } from '@/components/layout/site-footer';
+import { PageShell } from '@/components/layout/page-shell';
 import { Toaster } from '@/components/ui/toaster';
 import { TerminalUI } from '@/components/ui/terminal';
 import { GoogleAnalytics } from '@next/third-parties/google';
@@ -20,6 +21,7 @@ import { SITE_URL, toArticleSummary } from '@/lib/site';
 import { toProjectSummary } from '@/lib/projects';
 import { JsonLd, personSchema } from '@/components/seo/json-ld';
 import { CommandPalette } from '@/components/ui/command-palette';
+import { SessionTape } from '@/components/ui/session-tape';
 import { TrackClicks } from '@/components/ui/track-clicks';
 const DESCRIPTION =
   'Utkarsh Gupta is a software engineer working on electronic trading systems, backend systems and agentic AI. Projects, writing and contact.';
@@ -51,8 +53,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#eeebfb' },
-    { media: '(prefers-color-scheme: dark)', color: '#151022' },
+    { media: '(prefers-color-scheme: light)', color: '#e6e4ee' },
+    { media: '(prefers-color-scheme: dark)', color: '#08060d' },
   ],
 };
 
@@ -78,7 +80,7 @@ export default async function RootLayout({
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link
-          href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+Kannada:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@500;600&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+Kannada:wght@400;500&display=swap"
           rel="stylesheet"
         />
       </head>
@@ -96,7 +98,7 @@ export default async function RootLayout({
           </a>
           <div className="relative flex min-h-dvh flex-col">
             <SiteHeader />
-            <main id="main" className="flex-1">{children}</main>
+            <main id="main" className="flex-1"><PageShell>{children}</PageShell></main>
             <SiteFooter extraLinks={pageLinks} />
             <TerminalUI data={terminalData} />
           </div>
@@ -110,6 +112,7 @@ export default async function RootLayout({
               email: 'utkarshofficial1912@gmail.com',
             }}
           />
+          <SessionTape />
           <TrackClicks />
           <Toaster />
           <div className="grain" aria-hidden="true" />

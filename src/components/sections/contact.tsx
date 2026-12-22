@@ -1,6 +1,6 @@
 'use client';
 import React from 'react';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch, type Control } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { ArrowRight, ArrowUpRight, Check, Copy } from 'lucide-react';
@@ -9,7 +9,11 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import { SectionHeading } from '@/components/ui/section-heading';
+import { ChromeMark } from '@/components/ui/chrome-mark';
 import { RollText } from '@/components/ui/roll-text';
+import { FixMessage } from '@/components/ui/fix-message';
+import { buildMessage, emailBody } from '@/lib/fix';
+import { nextSeq, record } from '@/lib/session-log';
 import { trackEvent } from '@/lib/analytics';
 import { getSocialLinks } from '@/components/ui/social-links';
 import { handleFormSubmission } from '@/lib/actions';
@@ -22,6 +26,21 @@ const PHONE_HREF = 'tel:+916394948921';
 // Underlined, borderless fields to match the editorial layout
 const fieldClass =
   'h-12 rounded-none border-0 border-b border-input bg-transparent px-0 text-base shadow-none focus-visible:border-foreground focus-visible:ring-0 focus-visible:ring-offset-0';
+
+/** The form's contents as the FIX Email message (35=C) they'd be on a trading session, updated as you type. */
+function WirePreview({ control }: { control: Control<z.infer<typeof formSchema>> }) {
+  const [name, message] = useWatch({ control, name: ['name', 'message'] });
+  // The clock only exists in the browser, so this is filled in after the page loads
+  const [time, setTime] = React.useState<Date | null>(null);
+  React.useEffect(() => setTime(new Date()), [name, message]);
+  const fields = time && buildMessage({ type: 'C', sender: 'VISITOR', target: 'UTKARSH', seq: nextSeq(), time }, emailBody(name || '…', message || '…'));
+  return (
+    <div>
+      <p className="text-sm text-muted-foreground">Your message as FIX, the protocol I work with</p>
+      <div tabIndex={0} role="group" aria-label="FIX message preview" className="mt-2 max-h-40 min-h-[6.5rem] overflow-y-auto rounded-xl bg-background p-4">{fields && <FixMessage fields={fields} />}</div>
+    </div>
+  );
+}
 
 export function ContactSection({ heroData }: { heroData?: any }) {
   const { toast } = useToast();
@@ -42,6 +61,8 @@ export function ContactSection({ heroData }: { heroData?: any }) {
       const result = await handleFormSubmission(values);
       if (result.success) {
         trackEvent('contact_submit');
+        record('C', 'You sent me a message', emailBody(values.name, values.message));
+        record('C', 'Got it. I\'ll reply by email', emailBody(values.name, 'Received', true), true);
         toast({
           title: 'Message sent',
           description: result.message,
@@ -72,11 +93,12 @@ export function ContactSection({ heroData }: { heroData?: any }) {
   };
 
   return (
-    <section id="contact" className="band relative w-full py-20 md:py-28">
+    <section id="contact" className="panel band py-16 md:py-24">
       <div className="container">
-        <SectionHeading title="Let's build something" />
+        <ChromeMark scroll="enter" className="mx-auto -mb-10 -mt-6 w-72 sm:w-80 lg:absolute lg:-top-6 lg:right-[4%] lg:m-0 lg:w-[34rem]" />
+        <SectionHeading title="Let's build something" className="relative lg:pt-44 [&_h2]:lg:text-[clamp(4.5rem,8.4vw,9rem)]" />
 
-        <div className="grid gap-16 lg:grid-cols-12">
+        <div className="relative grid gap-16 lg:grid-cols-12">
           {/* Direct contact */}
           <div className="lg:col-span-6">
             <p data-reveal="up" className="eyebrow">Email</p>
@@ -182,6 +204,7 @@ export function ContactSection({ heroData }: { heroData?: any }) {
                       </FormItem>
                     )}
                   />
+                  <WirePreview control={form.control} />
                   <button
                     type="submit"
                     disabled={isPending}

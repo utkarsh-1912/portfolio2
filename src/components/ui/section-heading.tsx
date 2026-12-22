@@ -30,13 +30,13 @@ export function SectionHeading({ label, title, intro, as = 'h2', className, chil
                 <SplitText
                     as={as}
                     text={title}
-                    className="md:col-span-8 font-headline text-4xl font-semibold leading-[0.95] tracking-tight text-foreground sm:text-5xl lg:text-6xl"
+                    className="display md:col-span-9 text-[clamp(2.75rem,7vw,7rem)] text-foreground"
                 />
                 {intro && (
                     <div
                         data-reveal="up"
                         style={{ '--i': 2 } as React.CSSProperties}
-                        className="md:col-span-4 text-base text-muted-foreground md:text-lg md:pb-2"
+                        className="text-base md:col-span-3 text-muted-foreground md:text-lg md:pb-2"
                     >
                         {intro}
                     </div>

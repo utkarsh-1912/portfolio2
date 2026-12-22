@@ -5,6 +5,8 @@ import { createPortal } from 'react-dom';
 import { X, ArrowUpRight, ArrowLeft, ArrowRight, Star, GitFork } from 'lucide-react';
 import Link from 'next/link';
 import { hasLink, projectSlides } from '@/lib/images';
+import { symbol } from '@/lib/fix';
+import { record } from '@/lib/session-log';
 import { ProjectCarousel } from '@/components/ui/project-carousel';
 import { ProjectPlaceholder } from '@/components/sections/project-placeholder';
 
@@ -72,6 +74,11 @@ export function ProjectModal({ project, onClose, projects, onSelect }: ProjectMo
         return () => window.removeEventListener('keydown', handler);
     });
 
+    // Security Definition Request (35=c): asking for the details of one symbol
+    useEffect(() => {
+        if (project) record('c', `You opened ${project.title}`, [[320, `P${project.id}`], [321, 0], [55, symbol(project.title)]]);
+    }, [project?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+
     // Start each project's details at the top
     useEffect(() => {
         bodyRef.current?.scrollTo({ top: 0 });
@@ -95,7 +102,7 @@ export function ProjectModal({ project, onClose, projects, onSelect }: ProjectMo
                 className="relative flex h-[min(760px,92svh)] w-full max-w-5xl flex-col overflow-hidden rounded-t-3xl border border-border bg-card shadow-2xl animate-in slide-in-from-bottom-6 duration-500 sm:rounded-3xl md:grid md:h-[min(640px,88svh)] md:grid-cols-[1.15fr_1fr] md:grid-rows-1"
             >
                 {/* Visual */}
-                <div key={project.id} className="relative aspect-[16/10] w-full shrink-0 overflow-hidden bg-muted animate-in fade-in duration-500 md:aspect-auto md:h-full md:min-h-0">
+                <div key={project.id} data-popup-cover className="relative aspect-[16/10] w-full shrink-0 overflow-hidden bg-muted animate-in fade-in duration-500 md:aspect-auto md:h-full md:min-h-0">
                     {slides.length > 0 ? (
                         <ProjectCarousel slides={slides} title={project.title} sizes="(min-width: 768px) 55vw, 100vw" className="h-full" />
                     ) : (

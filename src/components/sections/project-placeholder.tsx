@@ -8,7 +8,7 @@ import { cn } from '@/lib/utils';
  */
 export function ProjectPlaceholder({ title, className }: { title: string; tags?: string[]; className?: string }) {
     const longestWord = Math.max(...title.split(/\s+/).map((w) => w.length), 1);
-    // Space Grotesk averages ~0.6em per letter; keep the longest word inside ~86% of the width
+    // Bold grotesk letters average under 0.6em per letter; keep the longest word inside ~86% of the width
     const size = Math.min(22, 86 / (longestWord * 0.6));
     const tone = ([...title].reduce((sum, ch) => sum + ch.charCodeAt(0), 0) % 4) + 1;
     return (

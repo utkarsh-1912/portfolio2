@@ -4,9 +4,11 @@
  * Restyle components with the shared tokens, not with rules in here.
  */
 html[data-experience='exchange'] {
-  --background: 214 38% 7%;
+  --background: 214 38% 9%;
+  --canvas: 216 48% 4%;
+  --chrome: 32 95% 55%;
   --foreground: 42 24% 92%;
-  --card: 214 32% 11%;
+  --card: 214 32% 13%;
   --card-foreground: 42 24% 92%;
   --popover: 214 32% 11%;
   --popover-foreground: 42 24% 92%;
@@ -21,7 +23,6 @@ html[data-experience='exchange'] {
   --border: 214 22% 22%;
   --input: 214 18% 33%;
   --ring: 38 95% 60%;
-  --tint: 214 42% 12%;
   --cover-1: 26 68% 32%;
   --cover-2: 210 58% 33%;
   --cover-3: 176 58% 23%;

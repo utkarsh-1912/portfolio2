@@ -5,6 +5,7 @@ import { Search } from 'lucide-react';
 import { ProjectModal, type ProjectModalData } from '@/components/ui/project-modal';
 import { SectionHeading } from '@/components/ui/section-heading';
 import { RevealObserver } from '@/components/ui/reveal-observer';
+import { closeToCover, openFromCover } from '@/lib/view-transition';
 import { cn } from '@/lib/utils';
 import { ProjectCard, type ProjectCardData } from './project-card';
 
@@ -84,7 +85,7 @@ export function ProjectsPageClient({ projects }: { projects: ProjectCardData[] }
             <div className="grid grid-cols-1 gap-x-8 gap-y-16 sm:grid-cols-2 lg:grid-cols-3">
                 {filtered.map((project, idx) => (
                     <div key={project.id} data-reveal="up" style={{ '--i': idx % 3 } as React.CSSProperties}>
-                        <ProjectCard project={project} onOpen={() => setSelected(project)} />
+                        <ProjectCard project={project} onOpen={() => openFromCover(project.id, () => setSelected(project))} />
                     </div>
                 ))}
             </div>
@@ -95,7 +96,7 @@ export function ProjectsPageClient({ projects }: { projects: ProjectCardData[] }
                 </div>
             )}
 
-            <ProjectModal project={selected} onClose={() => setSelected(null)} projects={filtered} onSelect={setSelected} />
+            <ProjectModal project={selected} onClose={() => closeToCover(selected?.id, () => setSelected(null))} projects={filtered} onSelect={setSelected} />
             <RevealObserver />
         </div>
     );

@@ -22,7 +22,7 @@ export default {
       fontFamily: {
         body: ['Inter', 'sans-serif'],
         sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-        headline: ['Space Grotesk', 'sans-serif'],
+        headline: ['"Inter Tight"', 'Inter', 'sans-serif'],
         mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],
         code: ['"JetBrains Mono"', 'monospace'],
       },

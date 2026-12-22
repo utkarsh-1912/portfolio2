@@ -1,4 +1,5 @@
 import { getSkills } from '@/db/queries';
+import { VelocityMarquee } from '@/components/ui/velocity-marquee';
 
 const MAX_ITEMS = 20;
 const MAX_CORE = 12;
@@ -27,22 +28,20 @@ export async function SkillsMarquee() {
   const row = (hidden: boolean) => (
     <ul className="flex shrink-0 items-center" aria-hidden={hidden || undefined}>
       {names.map((name, i) => (
-        <li key={i} className="flex items-center whitespace-nowrap px-4 font-headline text-2xl font-medium tracking-tight sm:text-3xl">
+        <li key={i} className="flex items-center whitespace-nowrap px-4 font-headline text-4xl font-medium leading-tight tracking-[-0.045em] sm:px-6 sm:text-6xl sm:leading-tight lg:text-7xl lg:leading-tight">
           {name}
-          <span className="ml-8 h-1.5 w-1.5 rounded-full bg-primary-foreground/50" aria-hidden="true" />
+          <span className="ml-8 h-3 w-3 rounded-full bg-primary sm:ml-12" aria-hidden="true" />
         </li>
       ))}
     </ul>
   );
 
   return (
-    <section aria-label={core ? core.category : 'Skills'} className="w-full overflow-hidden bg-primary py-5 text-primary-foreground">
-      <div className="marquee">
-        <div className="marquee-track">
-          {row(false)}
-          {row(true)}
-        </div>
-      </div>
+    <section aria-label={core ? core.category : 'Skills'} className="panel py-6 sm:py-8">
+      <VelocityMarquee>
+        {row(false)}
+        {row(true)}
+      </VelocityMarquee>
     </section>
   );
 }

@@ -1,42 +1,62 @@
-import { getAbout, getSkills } from '@/db/queries';
+import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
-import { SplitWords } from '@/components/ui/split-words';
+import profileImage from '@/app/profile.jpg';
+import { getAbout, getHero, getSkills } from '@/db/queries';
+import { ScrubText } from '@/components/ui/scrub-text';
+import { skipOptimization } from '@/lib/images';
+import { cn } from '@/lib/utils';
 
 /** The bio's first paragraph is the statement here, so the heading above it stays small. */
 export async function AboutSection() {
-  const [about, skills] = await Promise.all([getAbout(), getSkills()]);
+  const [about, skills, hero] = await Promise.all([getAbout(), getSkills(), getHero()]);
   const [lead, ...rest] = about?.paragraphs ?? [];
 
   return (
-    <section id="about" className="relative w-full border-t border-border bg-muted/60 py-20 md:py-28">
-      <div className="container">
-        <h2 className="text-lg font-medium text-muted-foreground">About</h2>
-        {lead && (
-          <SplitWords text={lead} className="mt-4 max-w-5xl text-pretty font-headline text-2xl font-medium leading-snug tracking-tight text-foreground md:text-4xl" />
-        )}
-        <div className="mt-8 flex flex-col gap-6 md:flex-row md:items-end md:justify-between md:gap-16">
-          {rest[0] && (
-            <p data-reveal="up" className="max-w-2xl text-lg leading-relaxed text-muted-foreground">{rest[0]}</p>
+    <section id="about" className="panels">
+      <div className="panel py-20 md:py-32">
+        <div className="container">
+          <h2 className="text-lg font-medium text-muted-foreground">About</h2>
+          {lead && (
+            <ScrubText
+              text={lead}
+              className="mt-5 text-pretty font-headline text-3xl font-medium leading-[1.12] tracking-[-0.035em] text-foreground md:text-6xl md:leading-[1.05]"
+              inset={
+                <span className="relative mx-1 inline-block h-[0.95em] w-[1.9em] overflow-hidden rounded-full bg-muted align-[-0.14em]">
+                  <Image src={hero?.photoUrl || profileImage} alt={`Portrait of ${hero?.title || 'Utkarsh Gupta'}`} fill sizes="160px" className="object-cover object-[50%_40%]" unoptimized={skipOptimization(hero?.photoUrl)} />
+                </span>
+              }
+            />
           )}
-          <Link href="/about" data-reveal="up" className="group inline-flex shrink-0 items-center gap-2 text-base font-medium">
-            <span className="link-draw">More about me</span>
-            <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
-          </Link>
+          <div className="mt-12 flex flex-col gap-6 md:ml-auto md:max-w-xl">
+            {rest[0] && <p data-reveal="up" className="text-lg leading-relaxed text-muted-foreground">{rest[0]}</p>}
+            <Link href="/about" data-reveal="up" className="group inline-flex w-fit items-center gap-2 text-base font-medium">
+              <span className="link-draw">More about me</span>
+              <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
+            </Link>
+          </div>
         </div>
-
-        {/* Every skill group, so nothing is hidden behind the first few */}
-        {skills.length > 0 && (
-          <dl data-reveal="up" className="mt-14 grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
-            {skills.map((group) => (
-              <div key={group.id} className="border-t border-border pt-4">
-                <dt className="font-medium">{group.category}</dt>
-                <dd className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{group.items.map((item) => item.name).join(', ')}</dd>
-              </div>
-            ))}
-          </dl>
-        )}
       </div>
+
+      {/* Every skill group, so nothing is hidden behind the first few. Backend leads, in the accent colour. */}
+      {skills.length > 0 && (
+        <dl className="grid gap-1.5 sm:grid-cols-2 lg:grid-cols-4">
+          {skills.map((group, i) => {
+            const core = /backend/i.test(group.category);
+            return (
+              <div
+                key={group.id}
+                data-reveal="up"
+                style={{ '--i': i % 4 } as React.CSSProperties}
+                className={cn('panel flex flex-col justify-between gap-3 p-6 sm:min-h-[13rem] sm:gap-8', core && 'bg-primary text-primary-foreground')}
+              >
+                <dt className="font-headline text-2xl font-medium leading-tight tracking-[-0.03em]">{group.category}</dt>
+                <dd className={cn('text-sm leading-relaxed', !core && 'text-muted-foreground')}>{group.items.map((item) => item.name).join(', ')}</dd>
+              </div>
+            );
+          })}
+        </dl>
+      )}
     </section>
   );
 }

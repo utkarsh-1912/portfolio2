@@ -21,14 +21,14 @@ export default async function Home() {
   const heroData = await getHero();
 
   return (
-    <>
+    <div className="panels p-1.5">
       <HeroSection />
       <SkillsMarquee />
       <ProjectsSection />
       <EducationSection />
       <AboutSection />
       {/* Streams in after the rest of the page, since it waits on GitHub */}
-      <Suspense fallback={<div className="band min-h-[70vh]" aria-hidden="true" />}>
+      <Suspense fallback={<div className="panel band min-h-[70vh]" aria-hidden="true" />}>
         <GitHubActivitySection />
       </Suspense>
       <TestimonialsSection />
@@ -36,6 +36,6 @@ export default async function Home() {
       <ContactSection heroData={heroData} />
       {/* Last child, so its effect runs after the sections above have hydrated */}
       <RevealObserver />
-    </>
+    </div>
   );
 }

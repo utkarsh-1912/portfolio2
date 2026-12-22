@@ -8,7 +8,7 @@ export async function EducationSection() {
   if (education.length === 0) return null;
 
   return (
-    <section id="education" className="relative w-full border-t border-border py-20 md:py-28">
+    <section id="education" className="panel py-16 md:py-24">
       <div className="container">
         <SectionHeading title="Experience" className="mb-8 md:mb-10" />
         <TimelineList items={education} />

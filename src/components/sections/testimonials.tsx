@@ -12,7 +12,7 @@ export async function TestimonialsSection() {
     const [lead, ...rest] = items;
 
     return (
-        <section id="testimonials" className="relative w-full border-t border-border py-20 md:py-28">
+        <section id="testimonials" className="panel py-16 md:py-24">
             <div className="container">
                 {/* Unnumbered so the other sections keep their numbers while this one is empty and hidden */}
                 <SectionHeading label="Kind words" title="What people say" />

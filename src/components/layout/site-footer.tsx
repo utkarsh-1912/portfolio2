@@ -3,6 +3,9 @@
 import Link from 'next/link';
 import { ArrowUp } from 'lucide-react';
 import { usePathname } from 'next/navigation';
+import { SessionSummary } from '@/components/ui/session-tape';
+import { FitText } from '@/components/ui/fit-text';
+import { SplitText } from '@/components/ui/split-text';
 
 const NAV = [
   { name: 'Home', href: '/' },
@@ -26,12 +29,13 @@ export function SiteFooter({ extraLinks = [] }: { extraLinks?: { name: string; h
   }
 
   return (
-    <footer className="band relative z-10 border-t border-border">
-      <div className="container grid gap-12 py-16 md:grid-cols-12">
+    <footer className="p-1.5 pt-0">
+     <div className="panel band">
+      <div className="container grid gap-12 py-14 md:grid-cols-12">
         <div className="md:col-span-6">
           {/* The home page already ends with the contact section */}
-          <p className="font-headline text-3xl font-semibold tracking-tight md:text-4xl">
-            {pathname === '/' ? 'Utkarsh Gupta' : (
+          <div className="font-headline text-3xl font-semibold tracking-tight md:text-4xl">
+            {pathname === '/' ? <SessionSummary /> : (
               <>
                 Have an idea?{' '}
                 <Link href="/#contact" className="text-primary underline decoration-2 underline-offset-8 transition-colors hover:text-foreground">
@@ -39,7 +43,7 @@ export function SiteFooter({ extraLinks = [] }: { extraLinks?: { name: string; h
                 </Link>
               </>
             )}
-          </p>
+          </div>
         </div>
 
         <nav className="md:col-span-3" aria-label="Footer">
@@ -69,7 +73,11 @@ export function SiteFooter({ extraLinks = [] }: { extraLinks?: { name: string; h
         </div>
       </div>
 
-      <div className="container flex flex-col items-start justify-between gap-4 border-t border-border py-6 pr-20 font-mono text-[11px] uppercase tracking-widest text-muted-foreground sm:flex-row sm:items-center">
+      <div aria-hidden="true" className="container">
+        <FitText className="display select-none leading-[0.8]"><SplitText text="Utkarsh Gupta" decorative /></FitText>
+      </div>
+
+      <div className="container mt-6 flex flex-col items-start justify-between gap-4 border-t border-border py-6 pr-20 font-mono text-[11px] uppercase tracking-widest text-muted-foreground sm:flex-row sm:items-center">
         <span>© {new Date().getFullYear()} Utkarsh Gupta</span>
         <span className="hidden md:inline">Built with Next.js · Press Ctrl + ` for the terminal</span>
         <button
@@ -80,6 +88,7 @@ export function SiteFooter({ extraLinks = [] }: { extraLinks?: { name: string; h
           Back to top <ArrowUp className="h-3 w-3" />
         </button>
       </div>
+     </div>
     </footer>
   );
 }

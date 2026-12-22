@@ -93,6 +93,38 @@ test.describe('projects', () => {
     });
 });
 
+test.describe('FIX session', () => {
+    test('logs the visit as well-formed FIX messages', async ({ page }) => {
+        await page.goto('/projects');
+        await page.getByRole('button', { name: /^Open details for/ }).first().click();
+        await page.keyboard.press('Escape');
+        await page.getByRole('button', { name: /open the session log/i }).click();
+        const log = page.getByRole('region', { name: 'Session log' });
+        await expect(log).toContainText('You opened');
+        const messages = await log.locator('code').allTextContents();
+        expect(messages.length).toBeGreaterThanOrEqual(4);
+        for (const shown of messages) {
+            // Recomputed here from the bytes, independently of lib/fix.ts
+            const raw = shown.replaceAll('|', '\x01');
+            const trailer = raw.lastIndexOf('\x0110=') + 1;
+            const sum = Buffer.from(raw.slice(0, trailer)).reduce((a, b) => a + b, 0) % 256;
+            expect(raw.slice(trailer)).toBe(`10=${String(sum).padStart(3, '0')}\x01`);
+            expect(Number(raw.match(/\x019=(\d+)/)![1])).toBe(Buffer.from(raw.slice(raw.indexOf('35='), trailer)).length);
+        }
+        await page.keyboard.press('Escape');
+        await expect(log).toBeHidden();
+    });
+
+    test('contact form previews the message as FIX', async ({ page }) => {
+        await page.goto('/#contact');
+        const preview = page.getByRole('group', { name: 'FIX message preview' });
+        await expect(async () => {
+            await page.locator('#contact textarea').fill('First line\nSecond line');
+            await expect(preview).toContainText('33=2|58=First line|58=Second line|', { timeout: 1000 });
+        }).toPass({ timeout: 30_000 });
+    });
+});
+
 test.describe('terminal', () => {
     test('opens with Ctrl+` and runs commands', async ({ page, isMobile }) => {
         test.skip(isMobile, 'keyboard shortcut is desktop-only');

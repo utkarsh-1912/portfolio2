@@ -2,6 +2,7 @@
 
 import { ChartNoAxesCombined, Moon, Sun } from 'lucide-react';
 import { useTheme } from '@/components/theme-provider';
+import { withTransition } from '@/lib/view-transition';
 import { useExperience } from '@/components/exchange/experience-provider';
 
 const modes = [
@@ -30,7 +31,13 @@ export function ThemeToggle({ allowExchange = true }: { allowExchange?: boolean 
     data-mode={mode}
     aria-label={`Appearance: ${current.label}. Switch to ${next.label}`}
     title={`${current.label} → ${next.label}`}
-    onClick={() => {
+    onClick={(e) => {
+      // The new look opens as a circle from this button
+      const box = e.currentTarget.getBoundingClientRect();
+      const root = document.documentElement.style;
+      root.setProperty('--vx', `${box.left + box.width / 2}px`);
+      root.setProperty('--vy', `${box.top + box.height / 2}px`);
+      void withTransition('vt-theme', () => {
       if (next.value === 'exchange') {
         setTheme('dark'); // Exchange is a dark palette, so dark-only styles should apply too
         setExperience('exchange');
@@ -39,6 +46,7 @@ export function ThemeToggle({ allowExchange = true }: { allowExchange?: boolean 
         setTheme(next.value);
         if (allowExchange) setExperience('daylight');
       }
+      });
     }}
   >
     <span key={mode} className="appearance-cycle-icon"><Icon size={18} strokeWidth={1.7} aria-hidden="true" /></span>

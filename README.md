@@ -6,7 +6,9 @@ Personal portfolio and CMS built with **Next.js 15 (App Router)**, **Tailwind CS
 
 **Site**
 - Editorial design with light/dark themes (follows the visitor's system setting until they choose)
-- Motion: first-visit intro loader, scroll reveals, character/word text animations, magnetic buttons, cursor spotlight — all disabled for `prefers-reduced-motion`
+- **FIX session:** the visit is logged as well-formed FIX 4.4 messages (`src/lib/fix.ts`, `src/lib/session-log.ts`), shown in the corner tape and in the contact form's live preview. It stays in the tab's memory; nothing is sent
+- **Chrome mark:** the `</>` logo drawn live in WebGL (`src/components/ui/chrome-mark.tsx`), with no 3D library. Paused off screen, lowers its resolution on slow devices, falls back to the SVG mark
+- Motion: stacking project cards, scroll-filled text, project covers that grow into the popup, circular theme change, intro loader, magnetic buttons — all disabled for `prefers-reduced-motion`
 - Project popup with previous/next navigation, plus case-study pages at `/projects/<slug>` for projects that have one
 - On-site articles at `/blog/<slug>` (Markdown with syntax highlighting, table of contents, reading progress, previous/next); posts without a body link to where they're published
 - Experience timeline with Work / Education filter, certifications, testimonials, live GitHub / LeetCode / Codeforces stats and a GitHub contribution graph
