@@ -78,7 +78,7 @@ export function SiteFooter({ extraLinks = [] }: { extraLinks?: { name: string; h
       </div>
 
       {/* The space below keeps this row clear of the floating session and terminal buttons */}
-      <div className="container mb-20 mt-6 flex items-center justify-between gap-4 border-t border-border pt-6 font-mono text-[11px] uppercase tracking-widest text-muted-foreground">
+      <div className="container mt-6 flex flex-col items-start justify-between gap-4 border-t border-border py-6 pr-20 font-mono text-[11px] uppercase tracking-widest text-muted-foreground sm:flex-row sm:items-center">
         <span>© {new Date().getFullYear()} Utkarsh Gupta</span>
         <span className="hidden md:inline">Built with Next.js · Press Ctrl + ` for the terminal</span>
         <button
