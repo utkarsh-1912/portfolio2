@@ -3,57 +3,95 @@
 @tailwind utilities;
 
 @layer base {
-  /* Warm paper / ink palette with a single purple accent, used sparingly */
+  /*
+   * Clean neutrals with a slight violet cast, and one strong accent. Colour has fixed jobs:
+   *   --tint     the hero's background        --primary  actions, links and the skills strip
+   *   --cover-*  project covers without a screenshot (white text on top)
+   *   .band      the deep closing blocks: GitHub, contact and footer (see below)
+   * The Exchange theme overrides the same tokens in exchange.css.
+   */
   :root {
-    --background: 40 23% 96%;
-    --foreground: 30 8% 9%;
-    --card: 40 25% 99%;
-    --card-foreground: 30 8% 9%;
-    --popover: 40 25% 99%;
-    --popover-foreground: 30 8% 9%;
-    --primary: 265 58% 50%;
+    --background: 250 30% 99%;
+    --foreground: 256 30% 10%;
+    --card: 0 0% 100%;
+    --card-foreground: 256 30% 10%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 256 30% 10%;
+    --primary: 262 72% 50%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 40 12% 90%;
-    --secondary-foreground: 30 8% 12%;
-    --muted: 40 12% 91%;
-    --muted-foreground: 30 5% 40%;
-    --accent: 265 58% 50%;
+    --secondary: 255 26% 94%;
+    --secondary-foreground: 256 30% 12%;
+    --muted: 255 26% 95%;
+    --muted-foreground: 255 10% 38%;
+    --accent: 262 72% 50%;
     --accent-foreground: 0 0% 100%;
-    --destructive: 0 72% 51%;
+    --destructive: 0 72% 46%;
     --destructive-foreground: 0 0% 98%;
-    --border: 35 10% 85%;
-    --input: 35 10% 82%;
-    --ring: 265 58% 50%;
+    --border: 255 18% 88%;
+    --input: 255 14% 78%;
+    --ring: 262 72% 50%;
     --radius: 0.75rem;
+    --tint: 258 70% 95%;
+    --cover-1: 262 58% 44%;
+    --cover-2: 218 62% 38%;
+    --cover-3: 178 62% 23%;
+    --cover-4: 326 52% 37%;
+    --band: 258 46% 13%;
+    --band-card: 258 38% 18%;
+    --band-border: 258 26% 30%;
+    --band-primary: 262 95% 80%;
+    /* Contribution graph, on the band */
+    --heat: 262 95% 76%;
   }
 
   .dark {
-    --background: 40 6% 5%;
-    --foreground: 45 20% 90%;
-    --card: 40 5% 8%;
-    --card-foreground: 45 20% 90%;
-    --popover: 40 5% 7%;
-    --popover-foreground: 45 20% 90%;
-    --primary: 265 85% 72%;
-    --primary-foreground: 265 40% 10%;
-    --secondary: 40 4% 13%;
-    --secondary-foreground: 45 20% 90%;
-    --muted: 40 4% 12%;
-    --muted-foreground: 40 6% 58%;
-    --accent: 265 85% 72%;
-    --accent-foreground: 265 40% 10%;
+    --background: 256 22% 7%;
+    --foreground: 250 24% 95%;
+    --card: 256 19% 11%;
+    --card-foreground: 250 24% 95%;
+    --popover: 256 19% 11%;
+    --popover-foreground: 250 24% 95%;
+    --primary: 262 92% 77%;
+    --primary-foreground: 260 55% 12%;
+    --secondary: 256 15% 17%;
+    --secondary-foreground: 250 24% 95%;
+    --muted: 256 15% 16%;
+    --muted-foreground: 252 11% 70%;
+    --accent: 262 92% 77%;
+    --accent-foreground: 260 55% 12%;
     --destructive: 0 62% 45%;
     --destructive-foreground: 0 0% 98%;
-    --border: 40 4% 16%;
-    --input: 40 4% 20%;
-    --ring: 265 85% 72%;
+    --border: 256 14% 22%;
+    --input: 256 13% 32%;
+    --ring: 262 92% 77%;
+    --tint: 257 34% 13%;
+    --band: 258 40% 14%;
+    --band-card: 258 32% 19%;
+  }
+
+  /* A deep block that carries its own dark tokens, so anything inside it adapts by itself */
+  .band {
+    --background: var(--band);
+    --card: var(--band-card);
+    --muted: var(--band-card);
+    --border: var(--band-border);
+    --input: var(--band-border);
+    --foreground: 250 30% 96%;
+    --card-foreground: 250 30% 96%;
+    --muted-foreground: 252 18% 76%;
+    --primary: var(--band-primary);
+    --primary-foreground: 260 55% 12%;
+    --ring: var(--band-primary);
+    --destructive: 0 85% 74%;
+    color: hsl(var(--foreground));
+    background-color: hsl(var(--background));
   }
 }
 
 @layer utilities {
   /* Small monospace label used for section indexes and metadata */
   .eyebrow {
-    @apply font-mono text-[11px] uppercase tracking-[0.18em] text-muted-foreground;
+    @apply font-mono text-xs uppercase tracking-[0.08em] text-muted-foreground;
   }
 }
 
@@ -288,7 +326,7 @@ html.intro-active .intro-loader {
 
 /* Page enter transition (used by app/template.tsx) */
 /* Fade only, and nothing kept after it ends ('backwards'): a lingering transform on this
-   wrapper would make fixed/sticky descendants (popups, the pinned showcase) position
+   wrapper would make fixed/sticky descendants (popups) position
    against the wrapper instead of the viewport */
 @keyframes page-enter {
   from { opacity: 0; }
@@ -309,10 +347,6 @@ html.intro-active .intro-loader {
   75% { opacity: 0; }
   to { transform: translateY(-60px); opacity: 0; }
 }
-@keyframes plate-zoom {
-  from { scale: 1.15; }
-  to { scale: 1; }
-}
 @keyframes grow-y {
   from { transform: scaleY(0); }
   to { transform: scaleY(1); }
@@ -323,11 +357,6 @@ html.intro-active .intro-loader {
       animation: hero-out linear both;
       animation-timeline: scroll(root);
       animation-range: 0 90svh;
-    }
-    .scroll-zoom {
-      animation: plate-zoom linear both;
-      animation-timeline: view();
-      animation-range: cover 0% cover 100%;
     }
     .scroll-grow-y {
       transform-origin: top;

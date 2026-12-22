@@ -2,7 +2,7 @@
 
 import { useState, useRef, useEffect, useMemo, useCallback } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
-import { Terminal as TerminalIcon, SquareTerminal, ArrowUpRight, CornerDownLeft, X, Trash2, ChevronRight } from 'lucide-react';
+import { SquareTerminal, ArrowUpRight, CornerDownLeft, ChevronRight } from 'lucide-react';
 import { useTheme } from '@/components/theme-provider';
 import { useExperience } from '@/components/exchange/experience-provider';
 import { LogoMark } from '@/components/ui/logo-mark';
@@ -71,8 +71,7 @@ export function TerminalUI({ data }: { data?: TerminalData }) {
     const router = useRouter();
     const pathname = usePathname();
     const { theme, setTheme } = useTheme();
-    const { experience, setExperience } = useExperience();
-    const exchange = experience === 'exchange';
+    const { setExperience } = useExperience();
     const [isOpen, setIsOpen] = useState(false);
     const [entries, setEntries] = useState<Entry[]>([]);
     const [input, setInput] = useState('');
@@ -325,11 +324,6 @@ export function TerminalUI({ data }: { data?: TerminalData }) {
                 run: (args) => {
                     const target = args[0]?.toLowerCase();
                     if (!target || !SECTIONS.includes(target as any)) return `Usage: goto <${SECTIONS.join('|')}>`;
-                    if (exchange) {
-                        const routes: Record<string, string> = { about: '/about', projects: '/projects', blog: '/blog', certifications: '/about#profile-credentials', experience: '/#exchange-experience', contact: '/#contact' };
-                        setIsOpen(false); router.push(routes[target]);
-                        return;
-                    }
                     const id = SECTION_IDS[target] ?? target;
                     setTimeout(() => {
                         setIsOpen(false);
@@ -345,7 +339,7 @@ export function TerminalUI({ data }: { data?: TerminalData }) {
                 description: 'Switch colour theme',
                 complete: () => ['light', 'dark', 'exchange'],
                 run: (args) => {
-                    if (args[0] === 'exchange') { setExperience('exchange'); return 'Exchange experience enabled.'; }
+                    if (args[0] === 'exchange') { setTheme('dark'); setExperience('exchange'); return <>Theme set to <Accent>exchange</Accent>.</>; }
                     setExperience('daylight');
                     const next = args[0] === 'light' || args[0] === 'dark' ? args[0] : theme === 'light' ? 'dark' : 'light';
                     setTheme(next);
@@ -368,7 +362,7 @@ export function TerminalUI({ data }: { data?: TerminalData }) {
         ];
         return list;
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [data, theme, past, pathname, exchange, setExperience, setTheme, router]);
+    }, [data, theme, past, pathname, setExperience, setTheme, router]);
 
     const lookup = useCallback(
         (name: string) => commands.find((c) => c.name === name || c.aliases?.includes(name)),
@@ -528,7 +522,7 @@ export function TerminalUI({ data }: { data?: TerminalData }) {
 
             {isOpen && (
                 <div
-                    className="terminal-overlay fixed inset-0 z-[150] flex items-end justify-center bg-background/60 backdrop-blur-md animate-in fade-in duration-300 sm:items-center sm:p-6"
+                    className="fixed inset-0 z-[150] flex items-end justify-center bg-background/60 backdrop-blur-md animate-in fade-in duration-300 sm:items-center sm:p-6"
                     onClick={(e) => { if (e.target === e.currentTarget) setIsOpen(false); }}
                 >
                     <div
@@ -543,12 +537,10 @@ export function TerminalUI({ data }: { data?: TerminalData }) {
                             else if (!event.shiftKey && event.target === last) { event.preventDefault(); first?.focus(); }
                         }}
                         aria-label="Terminal"
-                        className="portfolio-terminal flex h-[100svh] w-full flex-col overflow-hidden border border-border bg-card font-mono text-[13px] shadow-2xl animate-in slide-in-from-bottom-6 duration-500 sm:h-[min(640px,85svh)] sm:max-w-3xl sm:rounded-2xl"
+                        className="flex h-[100svh] w-full flex-col overflow-hidden border border-border bg-card font-mono text-[13px] shadow-2xl animate-in slide-in-from-bottom-6 duration-500 sm:h-[min(640px,85svh)] sm:max-w-3xl sm:rounded-2xl"
                     >
-                        {exchange && <div className="terminal-exchange-title"><span><TerminalIcon size={16} /> UTKRISTI / COMMAND DESK</span><div><button type="button" aria-label="Clear terminal" onClick={() => setEntries([])}><Trash2 size={15} /></button><button type="button" aria-label="Close terminal" onClick={() => setIsOpen(false)}><X size={17} /></button></div></div>}
-                        {exchange && <div className="terminal-session-bar"><span><i /> LOCAL SESSION</span><span>PORTFOLIO SHELL · NO SYSTEM ACCESS</span></div>}
                         {/* Title bar */}
-                        <div className={cn(exchange && "standard-only", "flex shrink-0 items-center gap-3 border-b border-border px-4 py-3")}>
+                        <div className="flex shrink-0 items-center gap-3 border-b border-border px-4 py-3">
                             <div className="flex gap-1.5">
                                 <button type="button" aria-label="Close terminal" onClick={() => setIsOpen(false)} className="h-3 w-3 rounded-full bg-[#ff5f57] transition-opacity hover:opacity-80" />
                                 <button type="button" aria-label="Clear terminal" onClick={() => setEntries([])} className="h-3 w-3 rounded-full bg-[#febc2e] transition-opacity hover:opacity-80" />
@@ -559,7 +551,7 @@ export function TerminalUI({ data }: { data?: TerminalData }) {
                         </div>
 
                         {/* Output */}
-                        <div ref={bodyRef} className="terminal-output flex-1 overflow-y-auto px-4 py-5 sm:px-6" onClick={() => inputRef.current?.focus()}>
+                        <div ref={bodyRef} className="flex-1 overflow-y-auto px-4 py-5 sm:px-6" onClick={() => inputRef.current?.focus()}>
                             {entries.map((entry) => (
                                 <div key={entry.id} className="mb-3 animate-in fade-in slide-in-from-bottom-1 duration-300">
                                     {entry.kind === 'input' ? (
@@ -575,7 +567,7 @@ export function TerminalUI({ data }: { data?: TerminalData }) {
                         </div>
 
                         {/* Suggestions + quick commands */}
-                        <div className="terminal-quick flex shrink-0 gap-2 overflow-x-auto border-t border-border px-4 py-2.5 [scrollbar-width:none] sm:px-6">
+                        <div className="flex shrink-0 gap-2 overflow-x-auto border-t border-border px-4 py-2.5 [scrollbar-width:none] sm:px-6">
                             {(candidates.length ? candidates : QUICK).map((c) => (
                                 <button
                                     key={c}
@@ -593,7 +585,7 @@ export function TerminalUI({ data }: { data?: TerminalData }) {
                         </div>
 
                         {/* Prompt */}
-                        <form onSubmit={submit} className="terminal-prompt flex shrink-0 items-center gap-2 border-t border-border px-4 py-3.5 sm:px-6">
+                        <form onSubmit={submit} className="flex shrink-0 items-center gap-2 border-t border-border px-4 py-3.5 sm:px-6">
                             <ChevronRight className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
                             <div className="relative flex-1">
                                 {/* Inline ghost completion */}

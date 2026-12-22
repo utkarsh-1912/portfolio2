@@ -1,24 +1,23 @@
 import { getProjects } from '@/db/queries';
-import { ProjectsSectionClient } from './projects-client';
-import { getGitHubRepoStats } from '@/lib/api-stats';
 import { toProjectSummary } from '@/lib/projects';
+import { ProjectsSectionClient } from './projects-client';
 
+const LEAD_COUNT = 3;
+const MORE_COUNT = 5;
+
+/**
+ * Home page work: up to three projects shown large (the featured ones, in their admin order,
+ * topped up from the rest), then the next few as a compact list.
+ */
 export async function ProjectsSection() {
-  // The home page shows a curated set: the featured projects (in their admin order) once at least
-  // three are marked, otherwise the first six. Only those get GitHub stats.
-  const all = await getProjects();
-  const featured = all.filter((p) => p.featured);
-  const projects = (featured.length >= 3 ? featured : all).slice(0, 6);
-  
-  const projectsWithStats = await Promise.all(
-    projects.map(async (project) => {
-      let stats = null;
-      if (project.githubUrl && project.githubUrl !== '#') {
-        stats = await getGitHubRepoStats(project.githubUrl);
-      }
-      return { ...toProjectSummary(project), githubStats: stats };
-    })
-  );
+  const projects = (await getProjects()).map(toProjectSummary); // featured first
+  if (projects.length === 0) return null;
 
-  return <ProjectsSectionClient projects={projectsWithStats} />;
+  return (
+    <ProjectsSectionClient
+      lead={projects.slice(0, LEAD_COUNT)}
+      more={projects.slice(LEAD_COUNT, LEAD_COUNT + MORE_COUNT)}
+      total={projects.length}
+    />
+  );
 }

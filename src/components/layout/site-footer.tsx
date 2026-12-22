@@ -26,14 +26,19 @@ export function SiteFooter({ extraLinks = [] }: { extraLinks?: { name: string; h
   }
 
   return (
-    <footer className="daylight-footer relative z-10 border-t border-border bg-background">
+    <footer className="band relative z-10 border-t border-border">
       <div className="container grid gap-12 py-16 md:grid-cols-12">
         <div className="md:col-span-6">
+          {/* The home page already ends with the contact section */}
           <p className="font-headline text-3xl font-semibold tracking-tight md:text-4xl">
-            Have an idea?{' '}
-            <Link href="/#contact" className="text-muted-foreground transition-colors hover:text-primary">
-              Let&apos;s talk.
-            </Link>
+            {pathname === '/' ? 'Utkarsh Gupta' : (
+              <>
+                Have an idea?{' '}
+                <Link href="/#contact" className="text-primary underline decoration-2 underline-offset-8 transition-colors hover:text-foreground">
+                  Let&apos;s talk.
+                </Link>
+              </>
+            )}
           </p>
         </div>
 

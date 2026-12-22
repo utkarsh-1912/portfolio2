@@ -72,20 +72,18 @@ export function ContactSection({ heroData }: { heroData?: any }) {
   };
 
   return (
-    <section id="contact" className="relative w-full border-t border-border py-24 md:py-36">
+    <section id="contact" className="band relative w-full py-20 md:py-28">
       <div className="container">
-        <div className="standard-only"><SectionHeading index="06" label="Contact" title="Let's build something" /></div>
-        <div className="exchange-only desk-heading"><span>COMMUNICATIONS / ಸಂಪರ್ಕ</span><h2>Contact desk</h2><p>Have a system to build or an idea to discuss? Start a conversation.</p></div>
+        <SectionHeading title="Let's build something" />
 
-        <div className="contact-desk-grid grid gap-16 lg:grid-cols-12">
+        <div className="grid gap-16 lg:grid-cols-12">
           {/* Direct contact */}
-          <div className="contact-directory lg:col-span-6">
-            <div className="exchange-only exchange-panel-title"><span>DIRECT CHANNELS</span><span>UTK / CONTACT</span></div>
+          <div className="lg:col-span-6">
             <p data-reveal="up" className="eyebrow">Email</p>
             <a
               href={`mailto:${EMAIL}`}
               data-reveal="up"
-              className="group mt-3 inline-flex max-w-full items-center gap-2 break-all font-headline text-2xl font-semibold tracking-tight transition-colors hover:text-primary sm:text-3xl xl:text-4xl"
+              className="group mt-3 inline-flex max-w-full items-center gap-2 font-headline text-[clamp(1.05rem,5.4vw,1.5rem)] font-semibold tracking-tight transition-colors hover:text-primary sm:text-3xl xl:text-4xl"
             >
               <span className="link-draw">{EMAIL}</span>
               <ArrowUpRight className="h-6 w-6 shrink-0 transition-transform duration-300 group-hover:-translate-y-1 group-hover:translate-x-1" />
@@ -127,9 +125,8 @@ export function ContactSection({ heroData }: { heroData?: any }) {
 
           {/* Form */}
           <div data-reveal="up" style={{ '--i': 1 } as React.CSSProperties} className="lg:col-span-6">
-            <div data-spotlight className="contact-message-panel rounded-3xl border border-border bg-card p-6 sm:p-10">
+            <div data-spotlight className="rounded-3xl border border-border bg-card p-6 sm:p-10">
               <p className="eyebrow">Send a message</p>
-              <p className="exchange-only contact-form-note">Tell me what you’re working on and how I can help. All three fields are required.</p>
               <Form {...form}>
                 <form onSubmit={form.handleSubmit(onSubmit)} className="mt-6 space-y-8">
                   {/* Honeypot: off-screen and skipped by keyboard and screen readers; bots tend to fill it */}
@@ -189,7 +186,7 @@ export function ContactSection({ heroData }: { heroData?: any }) {
                     type="submit"
                     disabled={isPending}
                     data-magnetic
-                    className="group inline-flex h-12 items-center gap-2 rounded-full bg-foreground px-7 text-base font-medium text-background transition-opacity disabled:opacity-50"
+                    className="group inline-flex h-12 items-center gap-2 rounded-full bg-primary px-7 text-base font-medium text-primary-foreground transition-opacity disabled:opacity-50"
                   >
                     <RollText>{isPending ? 'Sending…' : 'Send message'}</RollText>
                     <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />

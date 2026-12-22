@@ -1,45 +1,51 @@
 import Link from 'next/link';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { getBlogs } from '@/db/queries';
 import { SectionHeading } from '@/components/ui/section-heading';
-import { PostCard } from './post-card';
-import { toArticleSummary } from '@/lib/site';
+import { articleHref, toArticleSummary } from '@/lib/site';
+import { formatDate } from './post-card';
 
+/** Latest writing as a plain list; the covers live on /blog. */
 export async function BlogSection() {
-  const posts = (await getBlogs()).slice(0, 3).map(toArticleSummary);
+  const posts = (await getBlogs()).slice(0, 4).map(toArticleSummary);
   if (posts.length === 0) return null;
 
-  const [first, ...rest] = posts;
-
   return (
-    <section id="blog" className="relative w-full border-t border-border py-24 md:py-36">
+    <section id="blog" className="relative w-full border-t border-border py-20 md:py-28">
       <div className="container">
-        <SectionHeading
-          index="05"
-          label="Writing"
-          title="Notes & articles"
-          intro="Thoughts on web development, engineering and technology."
-        />
-
-        <div className="grid gap-x-8 gap-y-14 lg:grid-cols-12">
-          <div data-reveal="up" className="lg:col-span-7">
-            <PostCard post={first} featured />
-          </div>
-          <div className="grid gap-14 sm:grid-cols-2 lg:col-span-5 lg:grid-cols-1 lg:gap-10">
-            {rest.map((post, i) => (
-              <div key={post.id} data-reveal="up" style={{ '--i': i + 1 } as React.CSSProperties}>
-                <PostCard post={post} compact />
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <div data-reveal="up" className="mt-16 flex justify-center">
-          <Link href="/blog" className="group inline-flex items-center gap-2 text-base font-medium">
-            <span className="link-draw">Read all articles</span>
+        <SectionHeading title="Writing" className="mb-8 md:mb-10">
+          <Link href="/blog" className="group mt-5 inline-flex items-center gap-2 text-base font-medium">
+            <span className="link-draw">All articles</span>
             <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
           </Link>
-        </div>
+        </SectionHeading>
+
+        <ul className="border-t border-border">
+          {posts.map((post) => {
+            const href = articleHref(post);
+            const external = !href.startsWith('/');
+            const Arrow = external ? ArrowUpRight : ArrowRight;
+            return (
+              <li key={post.id} data-reveal="up" className="border-b border-border">
+                <a
+                  href={href}
+                  {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                  className="group grid gap-x-8 gap-y-2 py-6 md:grid-cols-12 md:items-baseline"
+                >
+                  <h3 className="flex items-baseline justify-between gap-4 font-headline text-xl font-semibold tracking-tight transition-colors group-hover:text-primary md:col-span-5 md:text-2xl">
+                    {post.title}
+                    <Arrow className="h-4 w-4 shrink-0 md:hidden" aria-hidden="true" />
+                  </h3>
+                  <p className="line-clamp-2 text-sm leading-relaxed text-muted-foreground md:col-span-5 md:text-base">{post.description}</p>
+                  <span className="flex items-center justify-between gap-4 text-sm text-muted-foreground md:col-span-2 md:justify-end">
+                    {formatDate(post.publishedAt)}
+                    <Arrow className="hidden h-4 w-4 shrink-0 text-foreground md:block" aria-hidden="true" />
+                  </span>
+                </a>
+              </li>
+            );
+          })}
+        </ul>
       </div>
     </section>
   );

@@ -9,21 +9,19 @@ import { SplitText } from '../ui/split-text';
 import { FitText } from '../ui/fit-text';
 import { LocalClock } from '../ui/local-clock';
 import { SocialLinks } from '../ui/social-links';
-import { ScrambleText } from '../ui/scramble-text';
 import { RollText } from '../ui/roll-text';
-import { getHero, getProjects } from '@/db/queries';
+import { MarketPanel } from '../exchange/market-panel';
+import { getHero } from '@/db/queries';
 
 // Shown next to the live clock under the hero. Change to wherever you're based.
 const CLOCK_TIME_ZONE = 'Asia/Kolkata';
 const CLOCK_LABEL = 'India';
 
-// Positioning copy. The name, focus areas (roles) and description come from the admin.
-const HERO_LABEL = 'Software Engineer · Backend & Product';
+// Headline copy. The typed phrases (which continue "Hi, I'm …") and description come from the admin.
 const HEADLINE = ['Building products.', 'Solving hard engineering problems.'];
 
 export async function HeroSection() {
-  const [heroData, projects] = await Promise.all([getHero(), getProjects()]);
-  const latest = projects[0];
+  const heroData = await getHero();
   const name = heroData?.title || 'Utkarsh Gupta';
   const roles = heroData?.roles?.length ? heroData.roles : [name];
 
@@ -31,14 +29,11 @@ export async function HeroSection() {
   const photoSrc = heroData?.photoUrl || profileImage;
 
   return (
-    <section id="hero" className="relative flex min-h-[calc(100svh-4.25rem)] w-full flex-col overflow-hidden pt-8 lg:pt-14">
-      {/* Soft accent glow instead of the old grid */}
-      <div aria-hidden="true" className="pointer-events-none absolute -right-32 top-24 h-[32rem] w-[32rem] rounded-full bg-primary/10 blur-3xl" />
-
+    <section id="hero" className="relative -mt-[4.25rem] flex min-h-[100svh] w-full flex-col overflow-hidden bg-[hsl(var(--tint))] pt-[6.5rem] lg:pt-32">
       <div className="container relative z-10 flex flex-1 flex-col justify-center scroll-hero-out">
         <div className="grid grid-cols-1 items-end gap-12 lg:grid-cols-12">
           <div className="lg:col-span-7">
-            <p data-reveal="up" className="eyebrow flex items-center gap-1.5 lg:gap-3">
+            <div data-reveal="up" className="flex items-center gap-3 text-lg md:text-xl">
               {/* Small portrait on phones, where the large one is hidden */}
               <span className="relative h-9 w-9 shrink-0 lg:hidden">
                 <span aria-hidden="true" className="avatar-ring absolute -inset-0.5 rounded-full border border-primary/70" />
@@ -47,23 +42,18 @@ export async function HeroSection() {
                 </span>
                 <span aria-hidden="true" className="pointer-events-none absolute inset-0 z-10 rounded-full border border-primary" />
               </span>
-              <span className="relative hidden h-2 w-2 lg:flex">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary opacity-60" />
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-primary" />
-              </span>
-              <ScrambleText text={HERO_LABEL} duration={900} />
-            </p>
+              <p>
+                <span className="standard-only text-muted-foreground">Hi, I&apos;m </span>
+                <span className="exchange-only block text-muted-foreground sm:inline"><span lang="kn" className="text-primary">ನಮಸ್ಕಾರ</span>, I&apos;m </span>
+                <AnimatedText phrases={roles} className="font-medium text-foreground" />
+              </p>
+            </div>
 
             {/* The heading's label is the full sentence; the split letters are only the visual */}
-            <h1 aria-label={HEADLINE.join(' ')} className="mt-6 font-headline text-4xl font-semibold leading-[0.95] tracking-tight sm:text-5xl xl:text-6xl">
+            <h1 aria-label={HEADLINE.join(' ')} className="mt-5 text-balance font-headline text-5xl font-semibold leading-[0.95] tracking-tight sm:text-6xl xl:text-7xl">
               <SplitText text={HEADLINE[0]} delay={1} decorative className="block" />{' '}
-              <SplitText text={HEADLINE[1]} delay={2} decorative className="mt-1 block text-muted-foreground" />
+              <SplitText text={HEADLINE[1]} delay={2} decorative className="mt-1 block text-primary" />
             </h1>
-
-            <p data-reveal="up" style={{ '--i': 4 } as React.CSSProperties} className="mt-6 font-mono text-sm uppercase tracking-widest sm:text-base">
-              <span className="text-muted-foreground">Focus / </span>
-              <AnimatedText phrases={roles} className="text-foreground" />
-            </p>
 
             {heroData?.description && (
               <p data-reveal="up" style={{ '--i': 5 } as React.CSSProperties} className="mt-6 max-w-xl text-lg leading-relaxed text-muted-foreground sm:mt-8 md:text-xl">
@@ -111,7 +101,11 @@ export async function HeroSection() {
             </div>
           </div>
 
-          <div className="hidden lg:col-span-5 lg:block">
+          {/* Exchange theme: the order book takes the portrait's place (its height is reserved while it loads) */}
+          <div className="exchange-only min-h-[480px] w-full lg:col-span-5 lg:ml-auto lg:max-w-[480px]">
+            <MarketPanel />
+          </div>
+          <div className="standard-only hidden lg:col-span-5 lg:block">
             <figure
               data-reveal="unclip"
               style={{ '--i': 3 } as React.CSSProperties}
@@ -122,14 +116,10 @@ export async function HeroSection() {
                 alt={`Portrait of ${name}`}
                 fill
                 sizes="420px"
-                className="object-cover grayscale transition-[filter,transform] duration-1000 group-hover:scale-[1.02] group-hover:grayscale-0"
+                className="object-cover transition-transform duration-1000 group-hover:scale-[1.02]"
                 priority
                 unoptimized={skipOptimization(heroData?.photoUrl)}
               />
-              <figcaption className="absolute inset-x-4 bottom-4 flex items-center justify-between rounded-full bg-background/75 px-4 py-2 font-mono text-[11px] uppercase tracking-widest backdrop-blur-md">
-                <span className="text-muted-foreground">{name}</span>
-                <LocalClock timeZone={CLOCK_TIME_ZONE} label="" />
-              </figcaption>
             </figure>
           </div>
         </div>
@@ -137,10 +127,10 @@ export async function HeroSection() {
 
       {/* Meta row + full-bleed name wordmark */}
       <div className="container relative z-10 mt-14">
-        <div data-reveal="up" style={{ '--i': 9 } as React.CSSProperties} className="flex items-center justify-between border-t border-border pt-3 eyebrow">
+        <div data-reveal="up" style={{ '--i': 9 } as React.CSSProperties} className="flex items-center justify-between border-t border-foreground/15 pt-3 eyebrow">
           <LocalClock timeZone={CLOCK_TIME_ZONE} label={CLOCK_LABEL} />
           <span className="hidden sm:inline">Portfolio — {new Date().getFullYear()}</span>
-          <Link href="/#about" className="inline-flex items-center gap-1 transition-colors hover:text-foreground">
+          <Link href="/#projects" className="inline-flex items-center gap-1 transition-colors hover:text-foreground">
             Scroll <ArrowDown className="h-3 w-3" />
           </Link>
         </div>

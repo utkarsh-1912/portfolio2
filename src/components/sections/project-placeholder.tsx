@@ -1,20 +1,23 @@
 import { cn } from '@/lib/utils';
 
 /**
- * Typographic tile shown when a project has no screenshot yet:
- * the title set large over a soft accent wash, with the stack in mono.
+ * Cover shown when a project has no screenshot yet: its name set as large as the tile allows.
+ * The colour comes from the title, so a project keeps the same one everywhere.
+ * Sized in container units, so it fills a small card and a full-width slide alike.
+ * (`tags` is accepted for callers that pass it, but not drawn: it's always listed beside the tile.)
  */
-export function ProjectPlaceholder({ title, tags, className }: { title: string; tags: string[]; className?: string }) {
+export function ProjectPlaceholder({ title, className }: { title: string; tags?: string[]; className?: string }) {
+    const longestWord = Math.max(...title.split(/\s+/).map((w) => w.length), 1);
+    // Space Grotesk averages ~0.6em per letter; keep the longest word inside ~86% of the width
+    const size = Math.min(22, 86 / (longestWord * 0.6));
+    const tone = ([...title].reduce((sum, ch) => sum + ch.charCodeAt(0), 0) % 4) + 1;
     return (
-        <div aria-hidden="true" className={cn('absolute inset-0 flex flex-col justify-between overflow-hidden bg-muted p-6 sm:p-8', className)}>
-            <span aria-hidden="true" className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-primary/15 blur-3xl" />
-            <span aria-hidden="true" className="pointer-events-none absolute -bottom-24 -left-10 h-56 w-56 rounded-full bg-foreground/5 blur-2xl" />
-            <p className="relative font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
-                {tags.slice(0, 3).join(' · ')}
-            </p>
-            <p className="relative font-headline text-4xl font-semibold leading-[0.95] tracking-tight text-foreground/90 sm:text-5xl">
-                {title}
-            </p>
+        <div aria-hidden="true" className="absolute inset-0 [container-type:inline-size]">
+            <div className={cn('flex h-full items-end p-[5cqw]', className)} style={{ backgroundColor: `hsl(var(--cover-${tone}))` }}>
+                <p className="font-headline font-semibold leading-[0.88] tracking-tighter text-white" style={{ fontSize: `${size}cqw` }}>
+                    {title}
+                </p>
+            </div>
         </div>
     );
 }

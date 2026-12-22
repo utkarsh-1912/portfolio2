@@ -6,13 +6,13 @@ import { CountUp } from '@/components/ui/count-up';
 const USERNAME = 'utkarsh-1912';
 const MOBILE_WEEKS = 20;
 
-// Always-dark "night" panel (after eddyrlora.com), independent of the site theme
+// Drawn on the deep .band block, so these work in every theme
 const LEVEL_COLORS = [
-    'rgba(255,255,255,0.06)',
-    'hsl(265 85% 72% / 0.3)',
-    'hsl(265 85% 72% / 0.5)',
-    'hsl(265 85% 72% / 0.75)',
-    'hsl(265 85% 72% / 1)',
+    'rgba(255,255,255,0.08)',
+    'hsl(var(--heat) / 0.3)',
+    'hsl(var(--heat) / 0.5)',
+    'hsl(var(--heat) / 0.75)',
+    'hsl(var(--heat) / 1)',
 ];
 
 /** Groups days into Sunday-first weeks, padding the first week so rows line up by weekday. */
@@ -48,7 +48,6 @@ export async function GitHubActivitySection() {
     const activeDays = calendar.days.filter((d) => d.count > 0).length;
     const busiest = calendar.days.reduce((a, b) => (b.count > a.count ? b : a), calendar.days[0]);
     const stats = [
-        { label: 'Contributions', value: calendar.total.toLocaleString('en-US') },
         { label: 'Active days', value: activeDays },
         { label: 'Longest streak', value: `${longestStreak(calendar.days)}d` },
         { label: 'Busiest day', value: busiest.count },
@@ -65,13 +64,12 @@ export async function GitHubActivitySection() {
     });
 
     return (
-        <section aria-labelledby="github-activity-title" className="relative w-full bg-[#0d0c0b] py-24 text-[#ece8df] md:py-32">
+        <section aria-labelledby="github-activity-title" className="band relative w-full py-20 md:py-24">
             <div className="container">
                 <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
                     <div>
-                        <p data-reveal="up" className="font-mono text-[11px] uppercase tracking-[0.18em] text-white/70">On GitHub</p>
-                        <h2 id="github-activity-title" data-reveal="up" className="mt-4 font-headline text-4xl font-semibold tracking-tight sm:text-5xl lg:text-6xl">
-                            {calendar.total.toLocaleString('en-US')} contributions this year.
+                        <h2 id="github-activity-title" data-reveal="up" className="font-headline text-4xl font-semibold tracking-tight sm:text-5xl">
+                            {calendar.total.toLocaleString('en-US')} GitHub contributions in the last year
                         </h2>
                     </div>
                     <a
@@ -79,7 +77,7 @@ export async function GitHubActivitySection() {
                         target="_blank"
                         rel="noreferrer"
                         data-reveal="up"
-                        className="group inline-flex items-center gap-1 font-mono text-xs uppercase tracking-widest text-white/60 transition-colors hover:text-white"
+                        className="group inline-flex items-center gap-1 font-mono text-xs uppercase tracking-widest text-muted-foreground transition-colors hover:text-foreground"
                     >
                         <span className="link-draw">github.com/{USERNAME}</span>
                         <ArrowUpRight className="h-3.5 w-3.5" />
@@ -92,8 +90,8 @@ export async function GitHubActivitySection() {
                         {weeks.map((week, wi) => {
                             const older = wi < weeks.length - MOBILE_WEEKS;
                             return (
-                                <div key={wi} style={{ '--wk': wi } as React.CSSProperties} className={cn('heat-col flex flex-1 flex-col gap-[3px]', older && 'hidden md:flex')}>
-                                    <span className="mb-1 h-3 font-mono text-[9px] uppercase leading-none text-white/70">{monthLabels[wi] ?? ''}</span>
+                                <div key={wi} style={{ '--wk': wi } as React.CSSProperties} className={cn('heat-col flex min-w-0 flex-1 flex-col gap-[3px]', older && 'hidden md:flex')}>
+                                    <span className="mb-1 h-3 whitespace-nowrap font-mono text-[10px] uppercase leading-none text-muted-foreground">{monthLabels[wi] ?? ''}</span>
                                     {Array.from({ length: 7 }, (_, di) => {
                                         const day = week[di];
                                         return (
@@ -109,7 +107,7 @@ export async function GitHubActivitySection() {
                             );
                         })}
                     </div>
-                    <div className="mt-4 flex items-center justify-end gap-2 font-mono text-[10px] uppercase tracking-widest text-white/70">
+                    <div className="mt-4 flex items-center justify-end gap-2 font-mono text-xs uppercase tracking-wide text-muted-foreground">
                         Less
                         {LEVEL_COLORS.map((c) => (
                             <span key={c} className="h-2.5 w-2.5 rounded-[2px]" style={{ backgroundColor: c }} />
@@ -118,11 +116,11 @@ export async function GitHubActivitySection() {
                     </div>
                 </div>
 
-                <dl className="mt-16 grid grid-cols-2 gap-px overflow-hidden rounded-3xl border border-white/10 bg-white/10 md:grid-cols-4">
+                <dl className="mt-10 grid grid-cols-3 gap-px overflow-hidden rounded-2xl border border-border bg-border">
                     {stats.map((s, i) => (
-                        <div key={s.label} data-reveal="up" data-spotlight style={{ '--i': i } as React.CSSProperties} className="bg-[#0d0c0b] p-6 sm:p-8">
-                            <dt className="font-mono text-[11px] uppercase tracking-[0.18em] text-white/70">{s.label}</dt>
-                            <dd className="mt-3 font-headline text-4xl font-semibold tabular-nums tracking-tight sm:text-5xl"><CountUp value={s.value} /></dd>
+                        <div key={s.label} data-reveal="up" data-spotlight style={{ '--i': i } as React.CSSProperties} className="bg-card p-4 sm:p-7">
+                            <dt className="text-sm text-muted-foreground">{s.label}</dt>
+                            <dd className="mt-2 font-headline text-3xl font-semibold tabular-nums tracking-tight sm:text-5xl"><CountUp value={s.value} /></dd>
                         </div>
                     ))}
                 </dl>

@@ -137,7 +137,7 @@ export default async function ProjectPage({ params, searchParams }: Props) {
                     </div>
                 ) : (
                     <div data-reveal="unclip" className="relative aspect-[16/9] overflow-hidden rounded-3xl border border-border bg-muted">
-                        <ProjectPlaceholder title={project.title} tags={project.tags} className="p-10 md:p-16 [&>p:last-child]:text-6xl md:[&>p:last-child]:text-8xl" />
+                        <ProjectPlaceholder title={project.title} tags={project.tags} />
                     </div>
                 )}
             </div>

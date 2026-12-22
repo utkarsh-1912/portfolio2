@@ -174,7 +174,7 @@ export function AdminProjectsForm({ initialData }: { initialData: any[] }) {
                                 <Label className="flex items-center gap-2"><Star className="h-4 w-4" /> Featured</Label>
                                 <label className="flex h-10 items-center gap-2 text-sm text-muted-foreground cursor-pointer">
                                     <Checkbox checked={!!formData.featured} onCheckedChange={v => setFormData({ ...formData, featured: v === true })} />
-                                    Show first in the home page showcase
+                                    Show large on the home page (first three)
                                 </label>
                             </div>
                         </div>

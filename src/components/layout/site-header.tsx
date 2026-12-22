@@ -15,13 +15,13 @@ import { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
 
 const navItems = [
-  { name: 'About', href: '/#about', page: '/about' },
-  { name: 'Experience', href: '/#education' },
   { name: 'Work', href: '/#projects', page: '/projects' },
+  { name: 'Experience', href: '/#education' },
+  { name: 'About', href: '/#about', page: '/about' },
   { name: 'Writing', href: '/#blog', page: '/blog' },
 ];
 
-const sectionIds = ['hero', 'about', 'education', 'certifications', 'projects', 'blog', 'contact'];
+const sectionIds = ['hero', 'projects', 'education', 'about', 'blog', 'contact'];
 
 export function SiteHeader() {
   const activeId = useScrollSpy(sectionIds, { rootMargin: '0% 0% -50% 0%' });
@@ -53,7 +53,7 @@ export function SiteHeader() {
   return (
     <header
       className={cn(
-        'daylight-header sticky top-0 z-50 w-full px-3 pt-3 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]',
+        'sticky top-0 z-50 w-full px-3 pt-3 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]',
         hidden && !isSheetOpen && '-translate-y-[120%]'
       )}
     >

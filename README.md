@@ -6,7 +6,7 @@ Personal portfolio and CMS built with **Next.js 15 (App Router)**, **Tailwind CS
 
 **Site**
 - Editorial design with light/dark themes (follows the visitor's system setting until they choose)
-- Motion: first-visit intro loader, scroll reveals, character/word text animations, pinned project showcase, magnetic buttons, cursor spotlight — all disabled for `prefers-reduced-motion`
+- Motion: first-visit intro loader, scroll reveals, character/word text animations, magnetic buttons, cursor spotlight — all disabled for `prefers-reduced-motion`
 - Project popup with previous/next navigation, plus case-study pages at `/projects/<slug>` for projects that have one
 - On-site articles at `/blog/<slug>` (Markdown with syntax highlighting, table of contents, reading progress, previous/next); posts without a body link to where they're published
 - Experience timeline with Work / Education filter, certifications, testimonials, live GitHub / LeetCode / Codeforces stats and a GitHub contribution graph
@@ -80,7 +80,7 @@ src/
 │   ├── now/, uses/       # Markdown pages managed in the admin
 │   └── feed.xml, sitemap.ts, robots.ts, opengraph-image.tsx
 ├── components/
-│   ├── sections/         # Page sections (hero, timeline, showcase, …)
+│   ├── sections/         # Page sections (hero, projects, timeline, …)
 │   ├── admin/            # Admin forms and helpers
 │   ├── ui/               # Shared UI, motion primitives, terminal, command palette
 │   └── seo/              # JSON-LD structured data

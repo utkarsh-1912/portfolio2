@@ -2,7 +2,6 @@ import type { Metadata, Viewport } from 'next';
 import './globals.css';
 import './exchange.css';
 import { ExperienceProvider } from '@/components/exchange/experience-provider';
-import { ExchangeShell, ExchangeColophon } from '@/components/exchange/exchange-shell';
 import { cn } from '@/lib/utils';
 import { ThemeProvider } from '@/components/theme-provider';
 import { SiteHeader } from '@/components/layout/site-header';
@@ -52,8 +51,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#f7f5f0' },
-    { media: '(prefers-color-scheme: dark)', color: '#0d0c0b' },
+    { media: '(prefers-color-scheme: light)', color: '#eeebfb' },
+    { media: '(prefers-color-scheme: dark)', color: '#151022' },
   ],
 };
 
@@ -96,10 +95,8 @@ export default async function RootLayout({
             Skip to content
           </a>
           <div className="relative flex min-h-dvh flex-col">
-            <ExchangeShell extraLinks={pageLinks} />
             <SiteHeader />
             <main id="main" className="flex-1">{children}</main>
-            <ExchangeColophon extraLinks={pageLinks} />
             <SiteFooter extraLinks={pageLinks} />
             <TerminalUI data={terminalData} />
           </div>

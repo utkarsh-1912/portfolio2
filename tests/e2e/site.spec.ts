@@ -15,7 +15,7 @@ test.describe('home page', () => {
         await page.goto('/');
         await expect(page).toHaveTitle(/Utkarsh Gupta/);
         await expect(page.locator('#hero h1')).toContainText('Building products.');
-        for (const id of ['about', 'education', 'projects', 'contact']) {
+        for (const id of ['projects', 'education', 'about', 'contact']) {
             await expect(page.locator(`#${id}`)).toBeAttached();
         }
         expect(errors).toEqual([]);
@@ -41,6 +41,20 @@ test.describe('home page', () => {
 });
 
 test.describe('projects', () => {
+    test('home page projects open in the popup, large cards and list rows alike', async ({ page }) => {
+        await page.goto('/');
+        const work = page.locator('#projects');
+        const dialog = page.getByRole('dialog');
+        await work.getByRole('button', { name: /^Open details for/ }).first().click();
+        await expect(dialog).toBeVisible();
+        await page.keyboard.press('Escape');
+        await expect(dialog).toBeHidden();
+        const rows = work.locator('li > button');
+        test.skip((await rows.count()) === 0, 'three or fewer projects, so no compact list');
+        await rows.first().click();
+        await expect(dialog).toBeVisible();
+    });
+
     test('filters, opens the popup and navigates between projects', async ({ page }) => {
         await page.goto('/projects');
         const cards = page.getByRole('button', { name: /^Open details for/ });

@@ -1,6 +1,5 @@
 import { ArrowUpRight, Award } from 'lucide-react';
 import { getCertifications } from '@/db/queries';
-import { SectionHeading } from '@/components/ui/section-heading';
 import { hasLink } from '@/lib/images';
 import { formatMonth } from '@/lib/timeline';
 
@@ -23,7 +22,7 @@ export function CertificationCard({ cert, index }: { cert: Certification; index:
         <Wrapper
             {...(verify ? { href: verify, target: '_blank', rel: 'noopener noreferrer', 'data-cursor': 'Verify' } : {})}
             data-spotlight
-            className="credential-card lift group relative flex h-full flex-col justify-between gap-10 overflow-hidden rounded-3xl border border-border bg-card p-7 hover:border-foreground/25 sm:p-8"
+            className="lift group relative flex h-full flex-col justify-between gap-10 overflow-hidden rounded-3xl border border-border bg-card p-7 hover:border-foreground/25 sm:p-8"
         >
             <span aria-hidden="true" className="pointer-events-none absolute -right-20 -top-20 h-56 w-56 rounded-full bg-primary/10 blur-3xl" />
             <div className="relative flex items-start justify-between gap-6">
@@ -58,22 +57,36 @@ export function CertificationCard({ cert, index }: { cert: Certification; index:
     );
 }
 
-export async function CertificationsSection({ index = '03' }: { index?: string }) {
+/** Certifications as compact rows, shown at the end of the home page's experience section. */
+export async function CertificationRows() {
     const certs = await getCertifications();
     if (certs.length === 0) return null;
 
     return (
-        <section id="certifications" className="relative w-full border-t border-border py-24 md:py-36">
-            <div className="container">
-                <SectionHeading index={index} label="Certifications" title="Credentials" intro="Industry certifications I've earned." />
-                <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-                    {certs.map((cert, i) => (
-                        <div key={cert.id} data-reveal="up" style={{ '--i': i % 3 } as React.CSSProperties}>
-                            <CertificationCard cert={cert} index={i} />
+        <div id="certifications" className="mt-14">
+            <h3 className="font-headline text-2xl font-semibold tracking-tight">Certifications</h3>
+            <ul className="mt-5 border-t border-border">
+                {certs.map((cert) => (
+                    <li key={cert.id} className="flex flex-wrap items-center gap-x-5 gap-y-3 border-b border-border py-5">
+                        {cert.imageUrl ? (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img src={cert.imageUrl} alt="" loading="lazy" className="h-12 w-12 shrink-0 object-contain" />
+                        ) : (
+                            <Award aria-hidden="true" className="h-6 w-6 shrink-0 text-primary" />
+                        )}
+                        <div className="min-w-0 flex-1">
+                            <p className="font-medium">{cert.title}</p>
+                            <p className="text-sm text-muted-foreground">{[cert.issuer, validity(cert)].filter(Boolean).join(' · ')}</p>
                         </div>
-                    ))}
-                </div>
-            </div>
-        </section>
+                        {hasLink(cert.credentialUrl) && (
+                            <a href={cert.credentialUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-sm font-medium transition-colors hover:text-primary">
+                                <span className="link-draw">Verify<span className="sr-only"> {cert.title}</span></span>
+                                <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                            </a>
+                        )}
+                    </li>
+                ))}
+            </ul>
+        </div>
     );
 }

@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
 
 async function chooseAppearance(page: Page, name: 'Light' | 'Dark' | 'Exchange') {
   const toggle = page.locator('.appearance-cycle:visible');
@@ -9,57 +10,41 @@ async function chooseAppearance(page: Page, name: 'Light' | 'Dark' | 'Exchange')
   }).toPass({ timeout: 30_000 });
 }
 
-test('exchange is opt-in and returns to the selected standard theme', async ({ page }) => {
+test('exchange is a palette on the shared layout, with the order book in the hero', async ({ page }) => {
   await page.goto('/');
-  await expect(page.locator('.daylight-home')).toBeVisible();
-  await chooseAppearance(page, 'Dark');
+  await expect(page.locator('.market-panel')).toHaveCount(0);
   await chooseAppearance(page, 'Exchange');
-  await expect(page.locator('.exchange-home')).toBeVisible();
-  await expect(page.locator('.daylight-home')).toBeHidden();
-  // On phones the desks fold into a menu, so check the navigation exists rather than is shown
-  await expect(page.locator('#exchange-navigation')).toBeAttached();
+  await expect(page.locator('#hero h1')).toBeVisible();
+  await expect(page.locator('#projects h2')).toBeVisible();
   await page.getByRole('button', { name: 'Reset market replay' }).click();
-  await page.getByRole('button', { name: 'Advance simulated market tick' }).click();
+  await page.getByRole('button', { name: 'Step market replay' }).click();
   await expect(page.locator('.tick-sequence')).toContainText('480121');
   await page.getByRole('button', { name: 'Event tape', exact: true }).click();
   await expect(page.locator('.tick-events')).toContainText('ADD');
   await page.reload();
-  await expect(page.locator('.exchange-home')).toBeVisible();
+  await expect(page.locator('.market-panel')).toBeVisible();
   await chooseAppearance(page, 'Light');
-  await expect(page.locator('.daylight-home')).toBeVisible();
-  await expect(page.locator('.exchange-home')).toBeHidden();
+  await expect(page.locator('.market-panel')).toHaveCount(0);
   await expect(page.locator('html')).toHaveClass(/\blight\b/);
 });
 
-test('exchange follows public pages and fits the viewport', async ({ page }) => {
+test('exchange follows public pages, fits the viewport and stays out of the admin', async ({ page }) => {
   await page.goto('/');
   await chooseAppearance(page, 'Exchange');
-  for (const route of ['/about', '/projects', '/blog']) {
+  for (const route of ['/', '/about', '/projects', '/blog']) {
     await page.goto(route);
     await expect(page.locator('html')).toHaveAttribute('data-experience', 'exchange');
-    await expect(page.locator('main h1:visible')).toBeVisible();
+    await expect(page.locator('main h1')).toHaveCount(1);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   }
   await page.goto('/login');
   await expect(page.locator('html')).toHaveAttribute('data-experience', 'daylight');
-  await expect(page.getByRole('navigation', { name: 'Exchange navigation' })).toHaveCount(0);
 });
 
-test('exchange project search and contact validation remain functional', async ({ page }) => {
-  await page.goto('/projects');
+test('no serious accessibility violations in exchange', async ({ page }) => {
+  await page.goto('/');
   await chooseAppearance(page, 'Exchange');
-  await page.getByRole('searchbox', { name: 'Search projects' }).fill('no-project-matches-this-query-987');
-  await expect(page.locator('.project-register tbody tr')).toHaveCount(0);
-  await expect(page.getByText('No projects match that filter.')).toBeVisible();
-  await page.getByRole('searchbox', { name: 'Search projects' }).fill('');
-  const rows = page.locator('.project-register tbody tr');
-  if (await rows.count()) {
-    await rows.first().getByRole('button', { name: /^Open details for/ }).click();
-    await expect(page.locator('.project-detail-window')).toBeVisible();
-    await page.keyboard.press('Escape');
-  }
-  await page.goto('/#contact');
-  await expect(page.getByRole('heading', { name: 'Contact desk', exact: true })).toBeVisible();
-  await page.locator('#contact').getByRole('button', { name: /Send message/ }).click();
-  await expect(page.locator('#contact')).toContainText('at least 2 characters');
+  await expect(page.locator('.market-panel')).toBeVisible();
+  const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).exclude('.grain').analyze();
+  expect(violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => `${v.id}: ${v.nodes[0]?.target.join(' ')}`)).toEqual([]);
 });

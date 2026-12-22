@@ -7,6 +7,8 @@ import { PlaceHolderImages } from './placeholder-images';
 export function resolveImage(imageUrl?: string | null, imageHint?: string | null): string {
     if (imageUrl) {
         if (imageUrl.startsWith('http') || imageUrl.startsWith('/')) return imageUrl;
+        // Projects with a stand-in id get the typographic cover instead of an unrelated stock photo
+        if (imageUrl.startsWith('project-')) return '';
         const byId = PlaceHolderImages.find((p) => p.id === imageUrl);
         if (byId) return byId.imageUrl;
     }

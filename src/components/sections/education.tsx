@@ -1,5 +1,6 @@
 import { getEducation } from '@/db/queries';
 import { SectionHeading } from '@/components/ui/section-heading';
+import { CertificationRows } from './certifications';
 import { TimelineList } from './timeline-list';
 
 export async function EducationSection() {
@@ -7,15 +8,11 @@ export async function EducationSection() {
   if (education.length === 0) return null;
 
   return (
-    <section id="education" className="relative w-full border-t border-border py-24 md:py-36">
+    <section id="education" className="relative w-full border-t border-border py-20 md:py-28">
       <div className="container">
-        <SectionHeading
-          index="02"
-          label="Experience"
-          title="Where I've been"
-          intro="Roles and studies, newest first."
-        />
+        <SectionHeading title="Experience" className="mb-8 md:mb-10" />
         <TimelineList items={education} />
+        <CertificationRows />
       </div>
     </section>
   );

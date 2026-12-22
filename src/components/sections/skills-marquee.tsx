@@ -27,19 +27,21 @@ export async function SkillsMarquee() {
   const row = (hidden: boolean) => (
     <ul className="flex shrink-0 items-center" aria-hidden={hidden || undefined}>
       {names.map((name, i) => (
-        <li key={i} className="flex items-center whitespace-nowrap px-5 font-headline text-3xl font-medium tracking-tight text-foreground/70 transition-colors hover:text-foreground sm:text-5xl">
+        <li key={i} className="flex items-center whitespace-nowrap px-4 font-headline text-2xl font-medium tracking-tight sm:text-3xl">
           {name}
-          <span className="ml-10 h-2 w-2 rounded-full bg-primary/70" aria-hidden="true" />
+          <span className="ml-8 h-1.5 w-1.5 rounded-full bg-primary-foreground/50" aria-hidden="true" />
         </li>
       ))}
     </ul>
   );
 
   return (
-    <section aria-label={core ? core.category : 'Skills'} className="marquee w-full overflow-hidden border-y border-border py-8">
-      <div className="marquee-track">
-        {row(false)}
-        {row(true)}
+    <section aria-label={core ? core.category : 'Skills'} className="w-full overflow-hidden bg-primary py-5 text-primary-foreground">
+      <div className="marquee">
+        <div className="marquee-track">
+          {row(false)}
+          {row(true)}
+        </div>
       </div>
     </section>
   );

@@ -26,12 +26,15 @@ export function ThemeToggle({ allowExchange = true }: { allowExchange?: boolean 
 
   return <button
     type="button"
-    className="appearance-trigger appearance-cycle"
+    className="appearance-cycle"
     data-mode={mode}
     aria-label={`Appearance: ${current.label}. Switch to ${next.label}`}
     title={`${current.label} → ${next.label}`}
     onClick={() => {
-      if (next.value === 'exchange') setExperience('exchange');
+      if (next.value === 'exchange') {
+        setTheme('dark'); // Exchange is a dark palette, so dark-only styles should apply too
+        setExperience('exchange');
+      }
       else {
         setTheme(next.value);
         if (allowExchange) setExperience('daylight');
