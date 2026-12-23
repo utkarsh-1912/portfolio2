@@ -7,7 +7,7 @@ import { ProjectModal, type ProjectModalData } from '@/components/ui/project-mod
 import { SectionHeading } from '@/components/ui/section-heading';
 import { OPEN_PROJECT_EVENT } from '@/components/ui/command-palette';
 import { RevealObserver } from '@/components/ui/reveal-observer';
-import { closeToCover, openFromCover } from '@/lib/view-transition';
+import { closeToCover, openFromCover, withTransition } from '@/lib/view-transition';
 import { cn } from '@/lib/utils';
 import { ProjectCard, type ProjectCardData } from './project-card';
 
@@ -36,6 +36,9 @@ export function ProjectsPageClient({ projects }: { projects: ProjectCardData[] }
         window.addEventListener(OPEN_PROJECT_EVENT, onOpen);
         return () => window.removeEventListener(OPEN_PROJECT_EVENT, onOpen);
     }, [projects]);
+
+    // Cards that stay glide to their new place
+    const pickTag = (tag: string | null) => { void withTransition('vt-filter', () => setActiveTag(tag)); };
 
     // Most-used tags first
     const topTags = useMemo(() => {
@@ -77,11 +80,11 @@ export function ProjectsPageClient({ projects }: { projects: ProjectCardData[] }
             {/* Filters */}
             <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
                 <div className="flex flex-wrap gap-2">
-                    <button type="button" aria-pressed={!activeTag} onClick={() => setActiveTag(null)} className={chip(!activeTag)}>
+                    <button type="button" aria-pressed={!activeTag} onClick={() => pickTag(null)} className={chip(!activeTag)}>
                         All
                     </button>
                     {topTags.map((tag) => (
-                        <button key={tag} type="button" aria-pressed={activeTag === tag} onClick={() => setActiveTag(activeTag === tag ? null : tag)} className={chip(activeTag === tag)}>
+                        <button key={tag} type="button" aria-pressed={activeTag === tag} onClick={() => pickTag(activeTag === tag ? null : tag)} className={chip(activeTag === tag)}>
                             {tag}
                         </button>
                     ))}
@@ -107,7 +110,7 @@ export function ProjectsPageClient({ projects }: { projects: ProjectCardData[] }
 
             <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2 lg:grid-cols-3">
                 {filtered.map((project, idx) => (
-                    <div key={project.id} data-reveal="up" style={{ '--i': idx % 3 } as React.CSSProperties} className="panel p-3 pb-5">
+                    <div key={project.id} data-reveal="up" data-glide style={{ '--i': idx % 3, '--glide': `card-${project.id}` } as React.CSSProperties} className="panel p-3 pb-5">
                         <ProjectCard project={project} onOpen={() => openFromCover(project.id, () => setSelected(project))} />
                     </div>
                 ))}

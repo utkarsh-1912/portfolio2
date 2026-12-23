@@ -73,7 +73,7 @@ export function SiteFooter({ extraLinks = [] }: { extraLinks?: { name: string; h
         </div>
       </div>
 
-      <div aria-hidden="true" className="container">
+      <div aria-hidden="true" data-wave className="container">
         <FitText className="display select-none leading-[0.8]"><SplitText text="Utkarsh Gupta" decorative /></FitText>
       </div>
 

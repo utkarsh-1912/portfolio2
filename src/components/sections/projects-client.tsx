@@ -55,7 +55,7 @@ export function ProjectsSectionClient({ lead, more, total }: { lead: ProjectCard
                     <div className="container">
                         <h3 className="text-lg font-medium text-muted-foreground">More builds</h3>
                         {/* One row is always open, so moving between rows never changes the page height */}
-                        <ul className="mt-4">
+                        <ul className="rows mt-4">
                             {more.map((project, i) => {
                                 const img = resolveImage(project.imageUrl);
                                 const on = i === active;

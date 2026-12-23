@@ -32,7 +32,7 @@ export function AboutPageClient({ about, skills, certifications = [], liveStats,
       </div>
       </div>
       </div>
-      <div className="panel min-h-[26rem] w-auto bg-muted lg:col-span-4 lg:mt-[4.25rem]">
+      <div className="iris panel min-h-[26rem] w-auto bg-muted lg:col-span-4 lg:mt-[4.25rem]">
         <Image src={photoUrl || profileImage} alt="Portrait of Utkarsh Gupta" fill priority sizes="(min-width: 1024px) 33vw, 100vw" className="object-cover object-[50%_30%]" unoptimized={skipOptimization(photoUrl)} />
       </div>
       </div>

@@ -4,7 +4,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { usePathname, useRouter } from 'next/navigation';
 import Image from 'next/image';
-import { ArrowRight, ChartNoAxesCombined, Copy, CornerDownLeft, FileText, Hash, Moon, Search, Sun, Terminal, User, X } from 'lucide-react';
+import { CandlesIcon } from './candles-icon';
+import { ArrowRight, Copy, CornerDownLeft, FileText, Hash, Moon, Search, Sun, Terminal, User, X } from 'lucide-react';
 import { useExperience } from '@/components/exchange/experience-provider';
 import { ProjectPlaceholder } from '@/components/sections/project-placeholder';
 import { usePresence } from '@/hooks/use-presence';
@@ -144,7 +145,7 @@ export function CommandPalette({ data }: { data: PaletteData }) {
                     },
                 };
             }),
-            ...([['light', 'Light', Sun], ['dark', 'Dark', Moon], ['exchange', 'Exchange', ChartNoAxesCombined]] as const)
+            ...([['light', 'Light', Sun], ['dark', 'Dark', Moon], ['exchange', 'Exchange', CandlesIcon]] as const)
                 .filter(([value]) => value !== mode)
                 .map(([value, name, icon]) => ({
                     id: `theme-${value}`,

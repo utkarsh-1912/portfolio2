@@ -7,9 +7,10 @@ import { Textarea } from '../../components/ui/textarea';
 import { Button } from '../../components/ui/button';
 import { Input } from '../../components/ui/input';
 import { Label } from '../../components/ui/label';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
-import { UserCircle, Plus, Trash2, Save, AlignLeft, Cpu, ChevronDown, ChevronUp, GripVertical, ArrowUpDown } from 'lucide-react';
+import { Plus, Trash2, Save, ChevronDown, ChevronUp, GripVertical, ArrowUpDown } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { AdminPageHeader } from './admin-ui';
+import { AdminSaveBar, AdminSection } from './admin-form';
 import { useAdminAction } from './use-admin-action';
 import { IconPicker, LucideIcon } from './icon-picker';
 
@@ -44,15 +45,15 @@ function SkillCategoryCard({ cat, onDelete }: { cat: SkillCategory; onDelete: (i
     };
 
     return (
-        <div className="overflow-hidden rounded-2xl border border-border bg-card">
+        <div className="overflow-hidden rounded-2xl bg-muted/50">
             {/* Header */}
             <div
-                className="flex items-center justify-between py-3 px-4 cursor-pointer bg-muted/40 hover:bg-muted transition-colors"
+                className="flex items-center justify-between py-3 px-4 cursor-pointer transition-colors hover:bg-muted"
                 onClick={() => setIsOpen(!isOpen)}
             >
                 <div className="flex items-center gap-3">
                     <LucideIcon name={categoryIcon} className="h-4 w-4 text-primary shrink-0" />
-                    <span className="font-bold uppercase tracking-wider text-sm text-foreground">{category}</span>
+                    <span className="font-headline text-lg font-medium tracking-[-0.02em]">{category}</span>
                     <span className="rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground">{items.length} skills</span>
                 </div>
                 {isOpen ? <ChevronUp className="h-4 w-4 text-muted-foreground" /> : <ChevronDown className="h-4 w-4 text-muted-foreground" />}
@@ -64,15 +65,16 @@ function SkillCategoryCard({ cat, onDelete }: { cat: SkillCategory; onDelete: (i
                         {/* Category meta */}
                         <div className="grid grid-cols-2 gap-3">
                             <div className="space-y-1">
-                                <Label className="text-xs uppercase tracking-widest text-primary">Category Name</Label>
+                                <Label className="text-sm" htmlFor={`skill-group-${cat.id}`}>Group name</Label>
                                 <Input
+                                    id={`skill-group-${cat.id}`}
                                     value={category}
                                     onChange={e => setCategory(e.target.value)}
-                                    className="bg-background border-border focus-visible:border-foreground/40 focus-visible:ring-0 h-8 text-sm"
+                                    className="bg-background h-10 text-sm"
                                 />
                             </div>
                             <div className="space-y-1">
-                                <Label className="text-xs uppercase tracking-widest text-primary">Category Icon</Label>
+                                <Label className="text-sm">Icon</Label>
                                 <IconPicker value={categoryIcon} onChange={setCategoryIcon} />
                             </div>
                         </div>
@@ -80,14 +82,14 @@ function SkillCategoryCard({ cat, onDelete }: { cat: SkillCategory; onDelete: (i
                         {/* Skill items */}
                         <div className="space-y-2">
                             <div className="flex items-center justify-between">
-                                <Label className="text-xs uppercase tracking-widest text-primary">Skills</Label>
+                                <Label className="text-sm">Skills</Label>
                                 <Button type="button" variant="outline" size="sm" onClick={addItem} className="text-xs border-border hover:bg-muted hover:text-primary gap-1 h-7">
                                     <Plus className="h-3 w-3" /> Add Skill
                                 </Button>
                             </div>
                             <div className="space-y-1.5">
                                 {items.map((item, i) => (
-                                    <div key={i} className="flex flex-col sm:flex-row gap-1.5 sm:gap-2 sm:items-center group border border-border sm:border-0 p-2 sm:p-0">
+                                    <div key={i} className="flex flex-col sm:flex-row gap-1.5 sm:gap-2 sm:items-center group rounded-xl bg-background/60 p-2 sm:bg-transparent sm:p-0">
                                         {/* Row 1 (mobile) / inline (desktop): grip + icon preview + name */}
                                         <div className="flex items-center gap-2 flex-1 min-w-0">
                                             <GripVertical className="h-4 w-4 text-muted-foreground/30 shrink-0 hidden sm:block" />
@@ -96,7 +98,8 @@ function SkillCategoryCard({ cat, onDelete }: { cat: SkillCategory; onDelete: (i
                                                 value={item.name}
                                                 onChange={e => updateItem(i, 'name', e.target.value)}
                                                 placeholder="Skill name"
-                                                className="bg-background border-border focus-visible:border-foreground/40 focus-visible:ring-0 h-8 text-sm min-w-0"
+                                                aria-label="Skill name"
+                                                className="bg-background h-10 text-sm min-w-0"
                                             />
                                         </div>
                                         {/* Row 2 (mobile) / inline (desktop): icon picker + delete */}
@@ -112,7 +115,7 @@ function SkillCategoryCard({ cat, onDelete }: { cat: SkillCategory; onDelete: (i
                                                 variant="ghost"
                                                 size="icon"
                                                 onClick={() => removeItem(i)}
-                                                className="text-muted-foreground hover:text-destructive hover:bg-destructive/10 shrink-0 h-8 w-8 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity"
+                                                className="text-muted-foreground hover:text-destructive hover:bg-destructive/10 shrink-0 h-8 w-8"
                                             >
                                                 <Trash2 className="h-3.5 w-3.5" />
                                             </Button>
@@ -126,22 +129,22 @@ function SkillCategoryCard({ cat, onDelete }: { cat: SkillCategory; onDelete: (i
                         </div>
                     </div>
 
-                    <div className="py-2.5 px-4 border-t border-border bg-muted/10 flex justify-between gap-2">
+                    <div className="py-2.5 px-4 border-t border-border flex justify-between gap-2">
                         <Button
                             type="button"
                             variant="ghost"
                             size="sm"
                             onClick={() => onDelete(cat.id)}
-                            className="text-destructive hover:bg-destructive/10 text-xs gap-1 h-7"
+                            className="text-destructive hover:bg-destructive/10 text-xs gap-1 h-8"
                         >
-                            <Trash2 className="h-3 w-3" /> Delete Category
+                            <Trash2 className="h-3 w-3" /> Delete group
                         </Button>
                         <Button
                             type="button"
                             size="sm"
                             onClick={handleSave}
                             disabled={isPending}
-                            className="gap-1 text-xs bg-muted text-foreground hover:bg-foreground hover:text-background transition-colors h-7"
+                            className="gap-1 text-xs h-8"
                         >
                             <Save className="h-3 w-3" /> {isPending ? 'Saving...' : 'Save'}
                         </Button>
@@ -234,23 +237,11 @@ export function AdminAboutForm({ initialData, skillsData }: { initialData: any; 
 
     return (
         <div className="panels">
+            <AdminPageHeader eyebrow="Content" title="About" description="Your bio and the skills listed under it." />
+
             {/* ── Bio Paragraphs ── */}
-            <Card className="panel rounded-[2rem] border-0 bg-background shadow-none md:p-4">
-                <CardHeader className="border-b border-border pb-6 mb-4">
-                    <CardTitle className="flex items-center gap-2 font-headline text-3xl font-medium tracking-[-0.04em] md:text-4xl">
-                        <UserCircle className="h-5 w-5 text-primary" />
-                        About Identity
-                    </CardTitle>
-                    <CardDescription>Manage the biography paragraphs displayed in the About section.</CardDescription>
-                </CardHeader>
-                <form onSubmit={onSubmit}>
-                    <CardContent className="space-y-6">
-                        <div className="flex items-center justify-between">
-                            <Label className="flex items-center gap-2 font-medium"><AlignLeft className="h-4 w-4" /> Paragraphs</Label>
-                            <Button type="button" variant="outline" size="sm" onClick={addParagraph} className="h-8 gap-1 border-border hover:bg-muted hover:text-primary">
-                                <Plus className="h-3.5 w-3.5" /> Add Paragraph
-                            </Button>
-                        </div>
+            <form onSubmit={onSubmit} className="panels">
+                <AdminSection title="Bio" description="The first paragraph is shown large, so make it count." aside={<Button type="button" variant="secondary" size="sm" onClick={addParagraph}><Plus /> Add paragraph</Button>}>
                         <div className="space-y-4">
                             {paragraphs.map((p, index) => (
                                 <div key={index} className="flex gap-3 items-start group">
@@ -258,9 +249,10 @@ export function AdminAboutForm({ initialData, skillsData }: { initialData: any; 
                                         {index + 1}
                                     </span>
                                     <Textarea
-                                        className="bg-background resize-none flex-1 min-h-[100px] border-border focus-visible:border-foreground/40 focus-visible:ring-0"
+                                        className="bg-background resize-none flex-1 min-h-[100px]"
                                         value={p}
-                                        placeholder="Enter biographical information..."
+                                        aria-label={`Paragraph ${index + 1}`}
+                                        placeholder="A few sentences about you"
                                         onChange={e => handleParagraphChange(index, e.target.value)}
                                         required
                                     />
@@ -269,7 +261,7 @@ export function AdminAboutForm({ initialData, skillsData }: { initialData: any; 
                                         variant="ghost"
                                         size="icon"
                                         onClick={() => removeParagraph(index)}
-                                        className="text-muted-foreground hover:text-destructive hover:bg-destructive/10 mt-1 opacity-0 group-hover:opacity-100 transition-opacity"
+                                        className="text-muted-foreground hover:text-destructive hover:bg-destructive/10 mt-1"
                                         disabled={paragraphs.length === 1}
                                     >
                                         <Trash2 className="h-4 w-4" />
@@ -278,40 +270,13 @@ export function AdminAboutForm({ initialData, skillsData }: { initialData: any; 
                                 </div>
                             ))}
                         </div>
-                    </CardContent>
-                    <CardFooter className="bg-muted/30 py-4 px-6 border-t border-border flex justify-between">
-                        <p className="text-sm text-muted-foreground">Changes reflect instantly on main site.</p>
-                        <Button type="submit" disabled={isPending} className="gap-2">
-                            <Save className="h-4 w-4" />
-                            {isPending ? 'Saving...' : 'Save Bio'}
-                        </Button>
-                    </CardFooter>
-                </form>
-            </Card>
+                </AdminSection>
+                <AdminSaveBar label="Save bio" pending={isPending} />
+            </form>
 
             {/* ── Skills Manager ── */}
-            <Card className="panel rounded-[2rem] border-0 bg-background shadow-none md:p-4">
-                <CardHeader className="pb-4 border-b border-border">
-                    <div className="flex items-center justify-between">
-                        <div>
-                            <CardTitle className="flex items-center gap-2 font-headline text-3xl font-medium tracking-[-0.04em] md:text-4xl">
-                                <Cpu className="h-5 w-5 text-primary" />
-                                Skills
-                            </CardTitle>
-                            <CardDescription className="mt-1">Manage skill categories and individual skills shown on the About page.</CardDescription>
-                        </div>
-                        <Button
-                            type="button"
-                            onClick={handleAddCategory}
-                            disabled={isAddingCat}
-                            className="gap-1.5 bg-foreground text-background hover:bg-foreground/90 transition-colors text-xs"
-                            size="sm"
-                        >
-                            <Plus className="h-3.5 w-3.5" /> Add Category
-                        </Button>
-                    </div>
-                </CardHeader>
-                <CardContent className="pt-5 space-y-2">
+            <AdminSection title="Skills" description="Drag groups to reorder them. A group with “Core” in its name fills the home page marquee." aside={<Button type="button" variant="secondary" size="sm" onClick={handleAddCategory} disabled={isAddingCat}><Plus /> Add group</Button>}>
+                <div className="space-y-2">
                     {categories.map(cat => (
                         <div
                             key={cat.id}
@@ -328,7 +293,7 @@ export function AdminAboutForm({ initialData, skillsData }: { initialData: any; 
                         >
                             {/* Drag handle strip */}
                             <div
-                                className="absolute left-0 top-0 h-full w-6 flex items-center justify-center cursor-grab active:cursor-grabbing bg-muted/40 border-r border-border hover:bg-muted transition-colors z-10 select-none"
+                                className="absolute left-0 top-0 h-full w-6 flex items-center justify-center cursor-grab active:cursor-grabbing hover:text-foreground transition-colors z-10 select-none"
                                 title="Drag to reorder"
                             >
                                 <ArrowUpDown className="h-3 w-3 text-muted-foreground" />
@@ -340,11 +305,11 @@ export function AdminAboutForm({ initialData, skillsData }: { initialData: any; 
                     ))}
                     {categories.length === 0 && (
                         <div className="border border-dashed border-border py-12 text-center text-muted-foreground text-sm">
-                            No skill categories. Click "Add Category" to get started.
+                            No skill groups yet. Add one to get started.
                         </div>
                     )}
-                </CardContent>
-            </Card>
+                </div>
+            </AdminSection>
         </div>
     );
 }

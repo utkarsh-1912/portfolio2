@@ -5,13 +5,14 @@ import { X, Plus } from 'lucide-react';
 import { Badge } from './badge';
 
 interface TagInputProps {
+    id?: string;
     value: string[];
     onChange: (tags: string[]) => void;
     suggestions?: string[];
     placeholder?: string;
 }
 
-export function TagInput({ value = [], onChange, suggestions = [], placeholder = 'Add tag...' }: TagInputProps) {
+export function TagInput({ id, value = [], onChange, suggestions = [], placeholder = 'Add tag...' }: TagInputProps) {
     const [inputValue, setInputValue] = useState('');
     const [isOpen, setIsOpen] = useState(false);
     const containerRef = useRef<HTMLDivElement>(null);
@@ -62,14 +63,14 @@ export function TagInput({ value = [], onChange, suggestions = [], placeholder =
     return (
         <div className="relative" ref={containerRef}>
             <div 
-                className="flex flex-wrap gap-2 p-2 min-h-[44px] rounded-xl border border-input bg-background focus-within:border-foreground/40 focus-within:ring-4 focus-within:ring-foreground/5 cursor-text transition-colors"
+                className="flex flex-wrap gap-2 p-2 min-h-[44px] rounded-xl border border-transparent bg-muted/70 focus-within:border-primary focus-within:bg-background focus-within:ring-4 focus-within:ring-primary/15 cursor-text transition-colors"
                 onClick={() => setIsOpen(true)}
             >
                 {value.map((tag) => (
                     <Badge 
                         key={tag} 
                         variant="secondary" 
-                        className="flex items-center gap-1 rounded-full border-transparent bg-muted pl-2.5 pr-1 font-normal text-foreground"
+                        className="flex items-center gap-1 rounded-full border-transparent bg-background pl-2.5 shadow-sm pr-1 font-normal text-foreground"
                     >
                         {tag}
                         <button
@@ -78,13 +79,15 @@ export function TagInput({ value = [], onChange, suggestions = [], placeholder =
                                 e.stopPropagation();
                                 removeTag(tag);
                             }}
-                            className="hover:bg-muted p-0.5 transition-colors"
+                            aria-label={`Remove ${tag}`}
+                            className="rounded-full p-0.5 transition-colors hover:bg-muted"
                         >
                             <X className="h-3 w-3" />
                         </button>
                     </Badge>
                 ))}
                 <input
+                    id={id}
                     type="text"
                     value={inputValue}
                     onChange={(e) => {
@@ -100,7 +103,7 @@ export function TagInput({ value = [], onChange, suggestions = [], placeholder =
 
             {/* Dropdown */}
             {isOpen && (filteredSuggestions.length > 0 || showCreate) && (
-                <div className="absolute top-full left-0 right-0 z-50 mt-1 max-h-60 overflow-y-auto bg-card border border-border shadow-xl animate-in fade-in slide-in-from-top-2 duration-200">
+                <div className="absolute top-full left-0 right-0 z-50 mt-1 max-h-60 overflow-y-auto rounded-2xl border border-border bg-card shadow-xl animate-in fade-in slide-in-from-top-2 duration-200">
                     <ul className="py-1 text-sm text-foreground">
                         {showCreate && (
                             <li

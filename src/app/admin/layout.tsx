@@ -20,7 +20,7 @@ export default function AdminLayout({
             </Suspense>
 
             {/* Not <main>: the root layout already provides it */}
-            <div className="relative min-w-0 flex-1 overflow-y-auto rounded-[1.5rem] md:rounded-[2rem]">
+            <div className="admin-panels relative min-w-0 flex-1 overflow-y-auto rounded-[1.5rem] md:rounded-[2rem]">
                 <div className="panels min-h-full animate-in fade-in duration-500">
                     {children}
                 </div>

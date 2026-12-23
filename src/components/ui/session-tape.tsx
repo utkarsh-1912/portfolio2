@@ -157,9 +157,9 @@ export function SessionTape() {
                 onClick={() => setOpen(!open)}
                 className={cn('flex h-12 max-w-[calc(100vw-5.75rem)] items-center gap-2.5 rounded-full border border-border bg-background/90 pl-3 pr-5 text-sm shadow-lg backdrop-blur-xl transition-[border-color,opacity,transform,visibility] duration-500 hover:border-foreground/40 motion-reduce:transition-none', !shown && 'invisible translate-y-4 opacity-0')}
             >
-                <span className="shrink-0 rounded-full bg-primary px-2 py-0.5 font-mono text-xs text-primary-foreground">35={last.type}</span>
+                <span key={`type-${entries.length}`} className="pop shrink-0 rounded-full bg-primary px-2 py-0.5 font-mono text-xs text-primary-foreground">35={last.type}</span>
                 {/* Keyed, so each new message slides in */}
-                <span key={entries.length} className="truncate animate-in fade-in slide-in-from-bottom-2 duration-500">{last.text}</span>
+                <span key={`text-${entries.length}`} className="truncate animate-in fade-in slide-in-from-bottom-2 duration-500">{last.text}</span>
                 <span className="sr-only">. Open the session log</span>
             </button>
         </div>

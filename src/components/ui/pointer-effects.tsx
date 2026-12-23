@@ -5,13 +5,15 @@ import { usePathname } from 'next/navigation';
 
 const INTERACTIVE = 'a, button, [role="button"], input, textarea, select, label, [data-cursor]';
 const MAGNET_STRENGTH = 0.3;
+const TILT_DEGREES = 5;
 
 /**
  * Desktop-only pointer polish:
  * - a ring that trails the pointer, grows over interactive elements and shows
  *   a label for elements with `data-cursor="View"`;
  * - "magnetic" elements (`data-magnetic`) that lean toward the pointer;
- * - a soft light that follows the pointer over `data-spotlight` cards.
+ * - a soft light that follows the pointer over `data-spotlight` cards;
+ * - cards that tip toward the pointer (`data-tilt`) and headline letters that lift near it (`data-wave`).
  * The native cursor stays visible. Disabled for touch, reduced motion and the admin.
  */
 export function PointerEffects() {
@@ -39,6 +41,19 @@ export function PointerEffects() {
         const pos = { x: -100, y: -100 };
         let frame = 0;
         let magnet: HTMLElement | null = null;
+        let tilted: HTMLElement | null = null;
+        // Letter positions are measured once per visit to a headline, not on every move
+        let wave: { el: HTMLElement; size: number; letters: { el: HTMLElement; x: number; y: number }[] } | null = null;
+
+        const releaseTilt = () => {
+            tilted?.style.removeProperty('--rx');
+            tilted?.style.removeProperty('--ry');
+            tilted = null;
+        };
+        const releaseWave = () => {
+            wave?.letters.forEach(({ el }) => { el.style.translate = ''; });
+            wave = null;
+        };
 
         const releaseMagnet = () => {
             if (!magnet) return;
@@ -63,6 +78,34 @@ export function PointerEffects() {
                 spot.style.setProperty('--my', `${e.clientY - sr.top}px`);
             }
 
+            const nextTilt = el?.closest<HTMLElement>('[data-tilt]') ?? null;
+            if (nextTilt !== tilted) releaseTilt();
+            if (nextTilt) {
+                tilted = nextTilt;
+                const r = nextTilt.getBoundingClientRect();
+                nextTilt.style.setProperty('--ry', `${((e.clientX - r.left) / r.width - 0.5) * 2 * TILT_DEGREES}deg`);
+                nextTilt.style.setProperty('--rx', `${(0.5 - (e.clientY - r.top) / r.height) * 2 * TILT_DEGREES}deg`);
+            }
+
+            const nextWave = el?.closest<HTMLElement>('[data-wave]') ?? null;
+            if (nextWave !== (wave?.el ?? null)) {
+                releaseWave();
+                if (nextWave) {
+                    const letters = Array.from(nextWave.querySelectorAll<HTMLElement>('.split-char'), (letter) => {
+                        const r = letter.getBoundingClientRect();
+                        return { el: letter, x: r.left + r.width / 2 + scrollX, y: r.top + r.height / 2 + scrollY };
+                    });
+                    wave = { el: nextWave, size: letters[0]?.el.offsetHeight ?? 0, letters };
+                }
+            }
+            if (wave) {
+                const reach = wave.size * 1.3;
+                for (const letter of wave.letters) {
+                    const near = Math.max(0, 1 - Math.hypot(e.pageX - letter.x, e.pageY - letter.y) / reach);
+                    letter.el.style.translate = near ? `0 ${(-0.13 * wave.size * near * near).toFixed(1)}px` : '';
+                }
+            }
+
             const nextMagnet = el?.closest<HTMLElement>('[data-magnetic]') ?? null;
             if (nextMagnet !== magnet) releaseMagnet();
             if (nextMagnet) {
@@ -77,6 +120,13 @@ export function PointerEffects() {
         const onLeave = () => {
             setVisible(false);
             releaseMagnet();
+            releaseTilt();
+            releaseWave();
+        };
+
+        // The ring snaps in on a click and springs back
+        const onPress = () => {
+            ring.current?.firstElementChild?.animate([{ scale: 1 }, { scale: 0.6, offset: 0.3 }, { scale: 1.15, offset: 0.7 }, { scale: 1 }], { duration: 420, easing: 'ease-out' });
         };
 
         const tick = () => {
@@ -89,10 +139,14 @@ export function PointerEffects() {
         frame = requestAnimationFrame(tick);
 
         window.addEventListener('pointermove', onMove, { passive: true });
+        window.addEventListener('pointerdown', onPress, { passive: true });
         document.documentElement.addEventListener('pointerleave', onLeave);
         return () => {
             cancelAnimationFrame(frame);
             releaseMagnet();
+            releaseTilt();
+            releaseWave();
+            window.removeEventListener('pointerdown', onPress);
             window.removeEventListener('pointermove', onMove);
             document.documentElement.removeEventListener('pointerleave', onLeave);
         };

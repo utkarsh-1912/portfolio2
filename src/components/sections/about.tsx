@@ -22,7 +22,7 @@ export async function AboutSection() {
               text={lead}
               className="mt-5 text-pretty font-headline text-3xl font-medium leading-[1.12] tracking-[-0.035em] text-foreground md:text-6xl md:leading-[1.05]"
               inset={
-                <span className="relative mx-1 inline-block h-[0.95em] w-[1.9em] overflow-hidden rounded-full bg-muted align-[-0.14em]">
+                <span className="pill-open relative mx-1 inline-block h-[0.95em] w-[1.9em] overflow-hidden rounded-full bg-muted align-[-0.14em]">
                   <Image src={hero?.photoUrl || profileImage} alt={`Portrait of ${hero?.title || 'Utkarsh Gupta'}`} fill sizes="160px" className="object-cover object-[50%_40%]" unoptimized={skipOptimization(hero?.photoUrl)} />
                 </span>
               }
@@ -47,8 +47,9 @@ export async function AboutSection() {
               <div
                 key={group.id}
                 data-reveal="up"
+                data-spotlight={core ? undefined : ''}
                 style={{ '--i': i % 4 } as React.CSSProperties}
-                className={cn('panel flex flex-col justify-between gap-3 p-6 sm:min-h-[13rem] sm:gap-8', core && 'bg-primary text-primary-foreground')}
+                className={cn('panel flex flex-col justify-between gap-3 p-6 sm:min-h-[13rem] sm:gap-8', core ? 'bg-primary text-primary-foreground' : 'flood')}
               >
                 <dt className="font-headline text-2xl font-medium leading-tight tracking-[-0.03em]">{group.category}</dt>
                 <dd className={cn('text-sm leading-relaxed', !core && 'text-muted-foreground')}>{group.items.map((item) => item.name).join(', ')}</dd>

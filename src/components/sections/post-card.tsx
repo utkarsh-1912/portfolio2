@@ -46,7 +46,7 @@ export function PostCard({ post, featured = false, compact = false, split = fals
                 data-cursor="Read"
                 className={cn('group grid items-center gap-8 lg:grid-cols-12 lg:gap-14', className)}
             >
-                <div data-spotlight className="relative aspect-[16/10] w-full overflow-hidden rounded-2xl bg-muted lg:col-span-7">
+                <div data-spotlight data-tilt className="relative aspect-[16/10] w-full overflow-hidden rounded-2xl bg-muted lg:col-span-7">
                     {img ? (
                         <Image
                             src={img}
@@ -54,7 +54,7 @@ export function PostCard({ post, featured = false, compact = false, split = fals
                             fill
                             sizes="(min-width: 1024px) 58vw, 100vw"
                             unoptimized={skipOptimization(img)}
-                            className="object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03]"
+                            className="drift object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03]"
                         />
                     ) : (
                         <span className="absolute inset-0 bg-gradient-to-br from-primary/15 via-transparent to-transparent" />
@@ -85,7 +85,7 @@ export function PostCard({ post, featured = false, compact = false, split = fals
             data-cursor="Read"
             className={cn('group flex flex-col', className)}
         >
-            <div data-spotlight className={cn('relative w-full overflow-hidden rounded-2xl bg-muted', featured ? 'aspect-[16/10]' : compact ? 'aspect-[16/8]' : 'aspect-[4/3]')}>
+            <div data-spotlight data-tilt className={cn('relative w-full overflow-hidden rounded-2xl bg-muted', featured ? 'aspect-[16/10]' : compact ? 'aspect-[16/8]' : 'aspect-[4/3]')}>
                 {img ? (
                     <Image
                         src={img}
@@ -93,7 +93,7 @@ export function PostCard({ post, featured = false, compact = false, split = fals
                         fill
                         sizes={featured ? '(min-width: 1024px) 60vw, 100vw' : '(min-width: 1024px) 30vw, 100vw'}
                         unoptimized={skipOptimization(img)}
-                        className="object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03]"
+                        className="drift object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03]"
                     />
                 ) : (
                     <span className="absolute inset-0 bg-gradient-to-br from-primary/15 via-transparent to-transparent" />

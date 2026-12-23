@@ -1,6 +1,8 @@
 'use client';
 
-import { ChartNoAxesCombined, Moon, Sun } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { Moon, Sun } from 'lucide-react';
+import { CandlesIcon } from '@/components/ui/candles-icon';
 import { useTheme } from '@/components/theme-provider';
 import { withTransition } from '@/lib/view-transition';
 import { useExperience } from '@/components/exchange/experience-provider';
@@ -8,7 +10,7 @@ import { useExperience } from '@/components/exchange/experience-provider';
 const modes = [
   { value: 'light', label: 'Light', Icon: Sun },
   { value: 'dark', label: 'Dark', Icon: Moon },
-  { value: 'exchange', label: 'Exchange', Icon: ChartNoAxesCombined },
+  { value: 'exchange', label: 'Exchange', Icon: CandlesIcon },
 ] as const;
 
 /**
@@ -18,8 +20,11 @@ const modes = [
 export function ThemeToggle({ allowExchange = true }: { allowExchange?: boolean }) {
   const { theme, setTheme } = useTheme();
   const { experience, setExperience } = useExperience();
+  // The first render has to match the server's, which can't know the saved mode
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
   const available = modes.filter(item => allowExchange || item.value !== 'exchange');
-  const mode = allowExchange && experience === 'exchange' ? 'exchange' : theme === 'dark' ? 'dark' : 'light';
+  const mode = !mounted ? 'light' : allowExchange && experience === 'exchange' ? 'exchange' : theme === 'dark' ? 'dark' : 'light';
   const index = available.findIndex(item => item.value === mode);
   const current = available[index];
   const next = available[(index + 1) % available.length];

@@ -87,6 +87,7 @@ export function GalleryEditor({
                     multiple
                     className="sr-only"
                     id="gallery-upload"
+                    aria-label="Upload images"
                     onChange={(e) => upload(e.target.files)}
                     disabled={!!uploading || room <= 0}
                 />

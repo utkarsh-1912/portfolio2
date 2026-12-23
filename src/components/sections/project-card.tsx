@@ -42,7 +42,7 @@ export function ProjectCard({ project, variant = 'grid', onOpen }: { project: Pr
         <article className={cn('group flex h-full flex-col', lead && 'p-3 sm:p-4')}>
             {/* Visuals are plain decoration; an invisible full-size button on top is the control,
                 so its accessible name ("Open details for …") matches what it contains */}
-            <div data-spotlight data-cover={project.id} className={cn('relative aspect-[16/10] w-full overflow-hidden rounded-2xl bg-muted', lead && 'lg:aspect-auto lg:min-h-0 lg:flex-1')}>
+            <div data-spotlight data-tilt={lead ? undefined : ''} data-cover={project.id} className={cn('relative aspect-[16/10] w-full overflow-hidden rounded-2xl bg-muted', lead && 'lg:aspect-auto lg:min-h-0 lg:flex-1')}>
                 {img ? (
                     <Image
                         src={img}

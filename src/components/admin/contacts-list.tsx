@@ -1,14 +1,14 @@
 'use client';
 
 import { useState, useTransition } from 'react';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Mail, Clock, CheckCircle, Trash2, Expand, Send, CornerDownRight } from 'lucide-react';
+import { ArrowLeft, CheckCircle, CornerDownRight, Mail, Send, Trash2 } from 'lucide-react';
 import { updateContactStatus, deleteContact, sendReply } from '@/lib/actions';
 import { useRouter } from 'next/navigation';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
+import { cn } from '@/lib/utils';
+import { AdminPageHeader } from './admin-ui';
 
 type Contact = {
     id: number;
@@ -20,12 +20,16 @@ type Contact = {
     adminReply: string | null;
 };
 
+const day = (date: Date | null) => (date ? new Date(date).toISOString().slice(0, 10) : 'No date');
+
 export function AdminContactsView({ initialData }: { initialData: Contact[] }) {
     const [isPending, startTransition] = useTransition();
     const router = useRouter();
     const { toast } = useToast();
     const [replyingTo, setReplyingTo] = useState<number | null>(null);
     const [replyText, setReplyText] = useState('');
+    const [filter, setFilter] = useState<'all' | 'unread' | 'read' | 'resolved'>('all');
+    const [openId, setOpenId] = useState<number | null>(null);
 
     const handleStatusUpdate = (id: number, status: 'read' | 'unread' | 'resolved') => {
         startTransition(async () => {
@@ -35,9 +39,10 @@ export function AdminContactsView({ initialData }: { initialData: Contact[] }) {
     };
 
     const handleDelete = (id: number) => {
-        if (!confirm('Are you sure you want to delete this ticket?')) return;
+        if (!confirm('Are you sure you want to delete this message?')) return;
         startTransition(async () => {
             await deleteContact(id);
+            setOpenId(null);
             router.refresh();
         });
     };
@@ -58,123 +63,101 @@ export function AdminContactsView({ initialData }: { initialData: Contact[] }) {
         });
     };
 
-    // Filter and sort tickets
-    const unread = initialData.filter((c) => c.status === 'unread');
-    const read = initialData.filter((c) => c.status === 'read');
-    const resolved = initialData.filter((c) => c.status === 'resolved');
+    const count = (status: string) => initialData.filter((c) => (c.status ?? 'unread') === status).length;
+    const shown = initialData.filter((c) => filter === 'all' || (c.status ?? 'unread') === filter);
+    // Wide screens always show a message; on phones the list comes first and a tap opens one
+    const open = shown.find((c) => c.id === openId) ?? shown[0];
 
-    const displayContacts = [...unread, ...read, ...resolved];
+    const select = (id: number) => {
+        setOpenId(id);
+        setReplyingTo(null);
+        setReplyText('');
+    };
 
     return (
-        <div className="panel space-y-6 p-6 animate-in fade-in duration-500 md:p-10">
-            <div className="flex flex-col gap-2">
-                <h2 className="font-headline text-3xl font-medium tracking-[-0.04em] md:text-4xl">Messages</h2>
-                <p className="text-muted-foreground text-lg">Manage incoming inquiries and responses.</p>
-            </div>
+        <>
+            <AdminPageHeader eyebrow="Inbox" title="Messages" description={count('unread') ? `${count('unread')} waiting for you.` : 'Nothing unread.'} />
 
-            <div className="flex gap-4 mb-6">
-                <Badge variant="destructive" className="px-3 py-1 text-sm bg-destructive/10 text-destructive border-transparent">
-                    {unread.length} Unread
-                </Badge>
-                <Badge variant="secondary" className="px-3 py-1 text-sm">
-                    {read.length} Read
-                </Badge>
-                <Badge variant="outline" className="px-3 py-1 text-sm border-border text-primary bg-primary/10">
-                    {resolved.length} Resolved
-                </Badge>
-            </div>
+            <div className="grid items-start gap-1.5 lg:grid-cols-[minmax(17rem,24rem)_1fr]">
+                <section aria-label="Message list" className={cn('panel p-3 md:p-4', openId !== null && 'hidden lg:block')}>
+                    <div className="flex flex-wrap gap-1 pb-3">
+                        {(['all', 'unread', 'read', 'resolved'] as const).map((f) => (
+                            <button key={f} type="button" aria-pressed={filter === f} onClick={() => { setFilter(f); setOpenId(null); }} className={cn('rounded-full px-3 py-1.5 text-sm capitalize transition-colors', filter === f ? 'bg-foreground text-background' : 'text-muted-foreground hover:bg-muted hover:text-foreground')}>
+                                {f} <span className="font-mono text-xs">{f === 'all' ? initialData.length : count(f)}</span>
+                            </button>
+                        ))}
+                    </div>
+                    <ul>
+                        {shown.map((c) => (
+                            <li key={c.id}>
+                                <button type="button" onClick={() => select(c.id)} aria-current={open?.id === c.id || undefined} className={cn('flex w-full gap-3 rounded-2xl p-3 text-left transition-colors', open?.id === c.id ? 'lg:bg-muted' : 'hover:bg-muted/60')}>
+                                    <span className={cn('flex h-10 w-10 shrink-0 items-center justify-center rounded-full font-headline font-medium', c.status === 'unread' ? 'bg-primary text-primary-foreground' : 'bg-muted text-foreground')} aria-hidden="true">{c.name[0]?.toUpperCase()}</span>
+                                    <span className="min-w-0 flex-1">
+                                        <span className="flex items-baseline justify-between gap-3">
+                                            <span className={cn('truncate', c.status === 'unread' && 'font-semibold')}>{c.name}{c.status === 'unread' && <span className="sr-only"> (unread)</span>}</span>
+                                            <span className="shrink-0 font-mono text-xs text-muted-foreground">{day(c.createdAt)}</span>
+                                        </span>
+                                        <span className="mt-0.5 line-clamp-2 text-sm text-muted-foreground">{c.message}</span>
+                                    </span>
+                                </button>
+                            </li>
+                        ))}
+                    </ul>
+                    {shown.length === 0 && <p className="px-3 py-10 text-center text-sm text-muted-foreground">{initialData.length ? `No ${filter} messages.` : 'No messages yet.'}</p>}
+                </section>
 
-            {displayContacts.length === 0 ? (
-                <div className="p-12 border border-dashed rounded-2xl border-border flex flex-col items-center justify-center text-muted-foreground">
-                    <Mail className="h-12 w-12 mb-4 text-muted" />
-                    <p>No contact tickets found.</p>
-                </div>
-            ) : (
-                <div className="grid grid-cols-1 gap-4">
-                    {displayContacts.map((contact) => (
-                        <Card key={contact.id} className={`transition-all ${contact.status === 'unread' ? 'border-l-4 border-l-destructive shadow-md bg-destructive/5' : 'bg-card opacity-90'}`}>
-                            <CardHeader className="pb-3 flex flex-row items-start justify-between">
-                                <div>
-                                    <CardTitle className="text-xl flex items-center gap-3">
-                                        {contact.name}
-                                        {contact.status === 'unread' && <Badge variant="destructive" className="h-5 text-[10px] bg-destructive text-destructive-foreground">NEW</Badge>}
-                                        {contact.status === 'resolved' && <Badge variant="outline" className="h-5 text-[10px] text-primary border-primary">RESOLVED</Badge>}
-                                    </CardTitle>
-                                    <CardDescription className="mt-1 flex items-center gap-2">
-                                        <a href={`mailto:${contact.email}`} className="hover:text-primary transition-colors hover:underline">
-                                            {contact.email}
-                                        </a>
-                                        •
-                                        <span>{contact.createdAt ? new Date(contact.createdAt).toISOString().split('T')[0] : 'Unknown Date'}</span>
-                                    </CardDescription>
+                {open ? (
+                    <article key={open.id} className={cn('panel animate-in fade-in slide-in-from-bottom-2 p-5 duration-300 md:p-10', openId === null && 'hidden lg:block')}>
+                        <Button type="button" variant="secondary" size="sm" onClick={() => setOpenId(null)} className="mb-6 lg:hidden"><ArrowLeft /> All messages</Button>
+                        <header className="flex flex-wrap items-start justify-between gap-4">
+                            <div className="min-w-0">
+                                <h2 className="font-headline text-3xl font-medium tracking-[-0.04em] md:text-4xl">{open.name}</h2>
+                                <a href={`mailto:${open.email}`} className="mt-1 block break-all text-muted-foreground transition-colors hover:text-primary">{open.email}</a>
+                            </div>
+                            <p className="flex items-center gap-2 text-sm capitalize text-muted-foreground">
+                                <span aria-hidden="true" className={cn('h-2 w-2 rounded-full', open.status === 'unread' ? 'bg-primary' : 'bg-muted-foreground/50')} /> {open.status ?? 'unread'} · {day(open.createdAt)}
+                            </p>
+                        </header>
+
+                        <div className="mt-8 space-y-3">
+                            <p className="max-w-2xl whitespace-pre-wrap break-words rounded-2xl rounded-tl-md bg-muted p-5 leading-relaxed">{open.message}</p>
+                            {open.adminReply && (
+                                <div className="ml-auto max-w-2xl rounded-2xl rounded-br-md bg-primary p-5 leading-relaxed text-primary-foreground">
+                                    <p className="mb-2 text-xs font-medium">Your reply</p>
+                                    <p className="whitespace-pre-wrap break-words">{open.adminReply}</p>
                                 </div>
-                            </CardHeader>
-                            <CardContent className="flex flex-col gap-3">
-                                <div className="bg-background p-4 rounded-lg border border-border text-sm whitespace-pre-wrap flex-1 relative">
-                                    <div className="absolute top-2 right-2 text-[10px] text-muted-foreground uppercase font-bold tracking-wider">User</div>
-                                    {contact.message}
+                            )}
+                        </div>
+
+                        {replyingTo === open.id && (
+                            <div className="mt-6 space-y-3 animate-in fade-in slide-in-from-bottom-2">
+                                <Textarea aria-label={`Reply to ${open.name}`} placeholder={`Write your reply to ${open.name}…`} value={replyText} onChange={(e) => setReplyText(e.target.value)} className="min-h-[160px]" autoFocus />
+                                <div className="flex justify-end gap-2">
+                                    <Button type="button" variant="ghost" onClick={() => setReplyingTo(null)} disabled={isPending}>Cancel</Button>
+                                    <Button type="button" onClick={() => handleSendReply(open.id)} disabled={isPending || !replyText.trim()}><Send /> {isPending ? 'Sending…' : 'Send reply'}</Button>
                                 </div>
-                                {contact.adminReply && (
-                                    <div className="bg-muted/40 p-4 rounded-lg border border-border text-sm whitespace-pre-wrap flex-1 relative mt-2">
-                                        <div className="flex items-center gap-2 mb-2">
-                                            <CornerDownRight className="w-4 h-4 text-primary" />
-                                            <span className="text-[10px] text-primary uppercase font-bold tracking-wider">Your Reply</span>
-                                        </div>
-                                        <div className="text-foreground/90 pl-6 border-l-2 border-border ml-2">
-                                            {contact.adminReply}
-                                        </div>
-                                    </div>
-                                )}
-                                {replyingTo === contact.id && (
-                                    <div className="bg-muted/40 p-4 rounded-lg border border-border space-y-3 mt-2 animate-in slide-in-from-top-2">
-                                        <Textarea
-                                            placeholder={`Write your reply to ${contact.name}...`}
-                                            value={replyText}
-                                            onChange={(e) => setReplyText(e.target.value)}
-                                            className="min-h-[120px] bg-background border-border focus-visible:ring-foreground/10"
-                                            autoFocus
-                                        />
-                                        <div className="flex justify-end gap-2">
-                                            <Button size="sm" variant="ghost" onClick={() => setReplyingTo(null)} disabled={isPending}>
-                                                Cancel
-                                            </Button>
-                                            <Button size="sm" onClick={() => handleSendReply(contact.id)} disabled={isPending || !replyText.trim()}>
-                                                <Send className="w-4 h-4 mr-2" /> Send Reply
-                                            </Button>
-                                        </div>
-                                    </div>
-                                )}
-                            </CardContent>
-                            <CardFooter className="pt-0 flex flex-wrap justify-end gap-2">
-                                {replyingTo !== contact.id && (
-                                    <Button size="sm" variant="outline" className="text-primary border-border hover:bg-muted" onClick={() => setReplyingTo(contact.id)} disabled={isPending}>
-                                        <CornerDownRight className="w-4 h-4 mr-2" /> Reply
-                                    </Button>
-                                )}
-                                {contact.status === 'unread' && (
-                                    <Button size="sm" variant="secondary" onClick={() => handleStatusUpdate(contact.id, 'read')} disabled={isPending}>
-                                        <Clock className="w-4 h-4 mr-2" /> Mark as Read
-                                    </Button>
-                                )}
-                                {contact.status === 'read' && (
-                                    <>
-                                        <Button size="sm" variant="secondary" onClick={() => handleStatusUpdate(contact.id, 'unread')} disabled={isPending}>
-                                            Mark Unread
-                                        </Button>
-                                        <Button size="sm" className="bg-primary/20 text-primary hover:bg-primary/30" onClick={() => handleStatusUpdate(contact.id, 'resolved')} disabled={isPending}>
-                                            <CheckCircle className="w-4 h-4 mr-2" /> Resolve
-                                        </Button>
-                                    </>
-                                )}
-                                <Button size="sm" variant="ghost" className="text-destructive hover:text-destructive hover:bg-destructive/10" onClick={() => handleDelete(contact.id)} disabled={isPending}>
-                                    <Trash2 className="w-4 h-4" />
-                                </Button>
-                            </CardFooter>
-                        </Card>
-                    ))}
-                </div>
-            )}
-        </div>
+                            </div>
+                        )}
+
+                        <footer className="mt-8 flex flex-wrap items-center gap-2 border-t border-border pt-5">
+                            {replyingTo !== open.id && <Button type="button" onClick={() => setReplyingTo(open.id)} disabled={isPending}><CornerDownRight /> Reply</Button>}
+                            {open.status === 'unread' && <Button type="button" variant="secondary" onClick={() => handleStatusUpdate(open.id, 'read')} disabled={isPending}>Mark as read</Button>}
+                            {open.status === 'read' && (
+                                <>
+                                    <Button type="button" variant="secondary" onClick={() => handleStatusUpdate(open.id, 'resolved')} disabled={isPending}><CheckCircle /> Resolve</Button>
+                                    <Button type="button" variant="ghost" onClick={() => handleStatusUpdate(open.id, 'unread')} disabled={isPending}>Mark unread</Button>
+                                </>
+                            )}
+                            <Button type="button" variant="ghost" size="icon" onClick={() => handleDelete(open.id)} disabled={isPending} className="ml-auto text-muted-foreground hover:bg-destructive/10 hover:text-destructive"><Trash2 /><span className="sr-only">Delete message from {open.name}</span></Button>
+                        </footer>
+                    </article>
+                ) : (
+                    <div className="panel hidden min-h-[20rem] flex-col items-center justify-center gap-4 text-muted-foreground lg:flex">
+                        <span className="flex h-14 w-14 items-center justify-center rounded-full bg-muted"><Mail className="h-6 w-6 text-primary" /></span>
+                        <p>Messages from your contact form land here.</p>
+                    </div>
+                )}
+            </div>
+        </>
     );
 }
-

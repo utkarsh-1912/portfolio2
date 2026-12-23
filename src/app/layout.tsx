@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import './globals.css';
 import './exchange.css';
+import './motion.css';
 import { ExperienceProvider } from '@/components/exchange/experience-provider';
 import { cn } from '@/lib/utils';
 import { ThemeProvider } from '@/components/theme-provider';

@@ -46,7 +46,7 @@ export async function HeroSection() {
         </div>
 
         {/* The heading's label is the full sentence; the split letters are only the visual */}
-        <h1 aria-label={HEADLINE.join(' ')} className="hero-head display relative z-10 self-end text-[clamp(2.7rem,13vw,5.5rem)] [grid-area:head] lg:text-right lg:text-[clamp(4.5rem,min(8.1vw,14.5svh),7.8rem)]">
+        <h1 aria-label={HEADLINE.join(' ')} data-wave className="hero-head display relative z-10 self-end text-[clamp(2.7rem,13vw,5.5rem)] [grid-area:head] lg:text-right lg:text-[clamp(4.5rem,min(8.1vw,14.5svh),7.8rem)]">
           <SplitText text={HEADLINE[0]} delay={1} decorative className="block" />{' '}
           <SplitText text={HEADLINE[1]} delay={3} decorative className="block text-primary" />
         </h1>
@@ -66,7 +66,7 @@ export async function HeroSection() {
             <Button asChild size="lg" className="group h-12 rounded-full px-6 text-base">
               <Link href="/#projects" data-magnetic data-track="cta_view_work">
                 <RollText>View my work</RollText>
-                <ArrowDown className="ml-1 h-4 w-4 transition-transform duration-500 group-hover:translate-y-0.5" />
+                <ArrowDown className="bob ml-1 h-4 w-4" />
               </Link>
             </Button>
             <Button asChild variant="outline" size="lg" className="group h-12 rounded-full border-foreground/20 bg-background px-6 text-base hover:bg-muted hover:text-foreground">

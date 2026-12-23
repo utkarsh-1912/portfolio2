@@ -165,8 +165,8 @@ export function ProjectModal({ project, onClose, projects, onSelect }: ProjectMo
                             <div className="mt-8">
                                 <p className="eyebrow">Built with</p>
                                 <ul className="mt-3 flex flex-wrap gap-2">
-                                    {project.tags.map((tag) => (
-                                        <li key={tag} className="rounded-full border border-border px-3 py-1 text-sm text-foreground/80">{tag}</li>
+                                    {project.tags.map((tag, t) => (
+                                        <li key={tag} style={{ '--i': t } as React.CSSProperties} className="rise rounded-full border border-border px-3 py-1 text-sm text-foreground/80">{tag}</li>
                                     ))}
                                 </ul>
                             </div>

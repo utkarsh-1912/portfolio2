@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { ArrowRight, ArrowUpRight, Award, Code, FileText, GraduationCap, Mail, Plus } from 'lucide-react';
 import type { getHero, getProjects, getEducation, getBlogs, getContacts, getCertifications } from '@/db/queries';
+import { CountUp } from '../ui/count-up';
 import { AdminPageHeader } from './admin-ui';
 
 type Rows<T extends (...args: never[]) => unknown> = Awaited<ReturnType<T>>;
@@ -47,7 +48,7 @@ export function AdminDashboard({ hero, projects, blogs, certifications, educatio
                             {s.label}
                             <s.icon className="h-4 w-4" />
                         </span>
-                        <span className="mt-6 block font-headline text-6xl font-medium tabular-nums tracking-[-0.055em]">{s.value}</span>
+                        <span className="mt-6 block font-headline text-6xl font-medium tabular-nums tracking-[-0.055em]"><CountUp value={s.value} duration={900} /></span>
                         <span className="mt-1 block text-sm text-muted-foreground">{s.sub}</span>
                     </Link>
                 ))}

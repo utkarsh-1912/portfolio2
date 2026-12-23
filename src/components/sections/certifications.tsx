@@ -63,9 +63,9 @@ export async function CertificationRows() {
     if (certs.length === 0) return null;
 
     return (
-        <div id="certifications" className="mt-14">
+        <div id="certifications">
             <h3 className="font-headline text-2xl font-semibold tracking-tight">Certifications</h3>
-            <ul className="mt-5 border-t border-border">
+            <ul className="rows mt-5 border-t border-border">
                 {certs.map((cert) => (
                     <li key={cert.id} className="flex flex-wrap items-center gap-x-5 gap-y-3 border-b border-border py-5">
                         {cert.imageUrl ? (

@@ -1,0 +1,276 @@
+/*
+ * Decorative motion for the public pages and the admin. Everything sits inside one
+ * "no-preference" query, so with reduced motion none of it exists. Scroll-linked effects run
+ * off the main thread where supported and are simply absent elsewhere; nothing depends on them
+ * to be visible. PointerEffects sets --rx/--ry (tilt), --mx/--my (flood) and the headline wave.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  /* ---- Arriving ---- */
+
+  /* A new page's first panel settles in; admin panels follow one another */
+  .page-shell > .page-enter > .panels > :first-child {
+    transform-origin: 50% 0;
+    animation: panel-settle 0.9s var(--ease-out) backwards;
+  }
+  @keyframes panel-settle {
+    from { opacity: 0; transform: translateY(1.5rem) scale(0.975); }
+  }
+  .admin-panels > .panels > * {
+    animation: rise 0.6s var(--ease-out) backwards;
+  }
+  .admin-panels > .panels > :nth-child(2) { animation-delay: 70ms; }
+  .admin-panels > .panels > :nth-child(3) { animation-delay: 140ms; }
+  .admin-panels > .panels > :nth-child(n + 4) { animation-delay: 210ms; }
+
+  /* Photo opens like an iris */
+  .iris {
+    animation: iris 1.3s var(--ease-in-out) backwards;
+  }
+  .iris > img {
+    animation: iris-image 1.8s var(--ease-out) backwards;
+  }
+  @keyframes iris {
+    from { clip-path: circle(0 at 50% 42%); }
+    to { clip-path: circle(100% at 50% 42%); }
+  }
+  @keyframes iris-image {
+    from { transform: scale(1.25); }
+  }
+
+  /* ---- Scrolling ---- */
+  @supports (animation-timeline: view()) {
+    /* Panels open to full width as they come up. Scaled from the top edge, so jumping to a section still lands on it */
+    .page-enter > .panels > .panel:not(#hero, :first-child),
+    #about > .panel,
+    #education > .panel,
+    #projects > .panel {
+      transform-origin: 50% 0;
+      animation: panel-open linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 50vh;
+    }
+    @keyframes panel-open {
+      from { scale: 0.92; }
+      to { scale: 1; }
+    }
+
+    /* The two headline sentences part as the hero leaves */
+    .hero-head > :first-child,
+    .hero-head > :last-child {
+      animation: hero-part linear both;
+      animation-timeline: view();
+      animation-range: exit 0% exit 100%;
+    }
+    .hero-head > :first-child { --part: -9vw; }
+    .hero-head > :last-child { --part: -2.5vw; }
+    html[data-experience='exchange'] .hero-head > :first-child { --part: 7vw; }
+    html[data-experience='exchange'] .hero-head > :last-child { --part: 2vw; }
+    @keyframes hero-part {
+      to { translate: var(--part) 0; }
+    }
+
+    /* List rows slide in one after another */
+    .rows > li {
+      animation: row-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 130%;
+    }
+    @keyframes row-in {
+      from { opacity: 0; translate: 0 2.25rem; }
+    }
+
+    /* Photos drift inside their frame */
+    .drift {
+      scale: 1.12;
+      animation: drift linear both;
+      animation-timeline: view();
+    }
+    @keyframes drift {
+      from { translate: 0 -5%; }
+      to { translate: 0 5%; }
+    }
+
+    /* The portrait in the About sentence opens from its middle */
+    .pill-open {
+      animation: pill-open linear both;
+      animation-timeline: view();
+      animation-range: cover 12% cover 38%;
+    }
+    @keyframes pill-open {
+      from { clip-path: inset(0 50% round 99px); }
+      to { clip-path: inset(0 0% round 99px); }
+    }
+  }
+
+  /* ---- Pointer ---- */
+
+  /* Letters lift around the pointer. Their line only clips while they first rise into place */
+  html.js [data-wave] .split-char {
+    transition: transform 1s var(--ease-out) calc(var(--c, 0) * 35ms + var(--i, 0) * 90ms), translate 0.45s var(--ease-out);
+  }
+  [data-wave] [data-in] .split-line,
+  [data-wave][data-in] .split-line {
+    animation: unclip 1ms 2.6s forwards;
+  }
+  @keyframes unclip {
+    to { overflow: visible; }
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    [data-tilt] {
+      transform: perspective(1000px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+      transition: transform 0.5s var(--ease-out);
+    }
+
+    /* Colour floods a tile from where the pointer came in */
+    .flood {
+      isolation: isolate;
+      transition: color 0.35s ease;
+    }
+    .flood::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      border-radius: inherit;
+      background: hsl(var(--primary));
+      clip-path: circle(0 at var(--mx, 50%) var(--my, 50%));
+      transition: clip-path 0.65s var(--ease-out);
+    }
+    .flood:hover::before {
+      clip-path: circle(150% at var(--mx, 50%) var(--my, 50%));
+    }
+    .flood:hover,
+    .flood:hover * {
+      color: hsl(var(--primary-foreground));
+    }
+
+    /* The contribution graph bulges under the pointer */
+    .heat-cell {
+      transition: scale 0.35s var(--ease-out);
+    }
+    .heat-cell:hover {
+      scale: 1.7;
+      position: relative;
+      z-index: 1;
+    }
+    .heat-cell:hover + .heat-cell,
+    .heat-cell:has(+ .heat-cell:hover) {
+      scale: 1.3;
+    }
+  }
+
+  /* The trading icon's candles grow in one by one, and tick on hover */
+  .appearance-cycle .candle {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    animation: candle-in 0.55s var(--ease-out) backwards;
+    transition: translate 0.35s var(--ease-out);
+  }
+  .appearance-cycle .candle:nth-child(2) { animation-delay: 80ms; }
+  .appearance-cycle .candle:nth-child(3) { animation-delay: 160ms; }
+  .appearance-cycle:hover .candle:nth-child(odd) { translate: 0 -1.5px; }
+  .appearance-cycle:hover .candle:nth-child(2) { translate: 0 1.5px; }
+  @keyframes candle-in {
+    from { transform: scaleY(0); }
+  }
+
+  /* Buttons give a little when pressed */
+  :is(button, a):is([class*='rounded-full'], .appearance-cycle):active {
+    scale: 0.95;
+  }
+
+  /* ---- Always moving, slowly ---- */
+
+  /* Two soft lights drifting across the deep panels */
+  .panel.band {
+    isolation: isolate;
+  }
+  .panel.band::before,
+  .panel.band::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    width: 55rem;
+    max-width: 120%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    pointer-events: none;
+    background: radial-gradient(closest-side, hsl(var(--primary) / 0.17), transparent);
+    animation: aurora 24s ease-in-out infinite alternate;
+  }
+  .panel.band::before { left: -15%; top: -40%; }
+  .panel.band::after { right: -15%; bottom: -45%; animation-duration: 31s; animation-delay: -12s; }
+  @keyframes aurora {
+    to { transform: translate(35%, 25%) scale(1.25); }
+  }
+
+  /* Career map: bars draw out from their start date; ongoing work pulses */
+  html.js [data-reveal] .career-bar {
+    transition: opacity 0.3s ease, background-color 0.3s ease, color 0.3s ease, clip-path 1.1s var(--ease-out) calc(var(--i, 0) * 130ms + 150ms);
+    clip-path: inset(0 0 0 0 round 99px);
+  }
+  html.js [data-reveal]:not([data-in]) .career-bar {
+    clip-path: inset(0 100% 0 0 round 99px);
+  }
+  .live-dot {
+    animation: live-dot 2s ease-out infinite;
+  }
+  @keyframes live-dot {
+    from { box-shadow: 0 0 0 0 currentColor; }
+    70%, to { box-shadow: 0 0 0 0.6rem transparent; }
+  }
+
+  .bob {
+    animation: bob 1.8s ease-in-out infinite;
+  }
+  @keyframes bob {
+    50% { transform: translateY(4px); }
+  }
+
+  /* 404: the letters float, each in its own time */
+  .adrift .split-line {
+    overflow: visible;
+  }
+  .adrift .split-char {
+    animation: adrift 5s ease-in-out calc(var(--c, 0) * -1.3s) infinite alternate;
+  }
+  @keyframes adrift {
+    from { translate: 0 -0.05em; rotate: -5deg; }
+    to { translate: 0.02em 0.06em; rotate: 6deg; }
+  }
+
+  /* ---- Feedback ---- */
+  .pop {
+    animation: pop 0.5s var(--ease-out);
+  }
+  @keyframes pop {
+    from { scale: 0.4; opacity: 0; }
+    60% { scale: 1.15; }
+  }
+  .check-draw path {
+    stroke-dasharray: 24;
+    animation: check-draw 0.5s var(--ease-out) 0.1s backwards;
+  }
+  @keyframes check-draw {
+    from { stroke-dashoffset: 24; }
+  }
+
+  /* Order book steps glide to their new depth (browsers that can animate a path) */
+  .market-panel path {
+    transition: d 0.45s var(--ease-out);
+  }
+
+  /* Filtering: cards and rows that stay travel to their new place */
+  .vt-filter [data-glide] {
+    view-transition-name: var(--glide);
+  }
+  .vt-filter::view-transition-group(*) {
+    animation-duration: 0.5s;
+    animation-timing-function: var(--ease-out);
+  }
+  .vt-filter::view-transition-old(*),
+  .vt-filter::view-transition-new(*) {
+    animation-duration: 0.3s;
+  }
+}

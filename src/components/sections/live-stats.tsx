@@ -74,7 +74,7 @@ export async function LiveStats() {
                         data-reveal="up"
                         style={{ '--i': i } as React.CSSProperties}
                         data-spotlight
-                        className="panel group flex flex-col p-8 transition-colors duration-500 hover:bg-primary hover:text-primary-foreground hover:[&_*]:text-primary-foreground"
+                        className="panel flood group flex flex-col p-8"
                     >
                         <span className="eyebrow flex items-center justify-between">
                             {s.label}

@@ -69,7 +69,7 @@ export async function GitHubActivitySection() {
                 <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
                     <div>
                         <h2 id="github-activity-title" data-reveal="up" className="display max-w-5xl text-[clamp(2.25rem,5.6vw,5.5rem)]">
-                            {calendar.total.toLocaleString('en-US')} GitHub contributions in the last year
+                            <CountUp value={calendar.total.toLocaleString('en-US')} className="tabular-nums" duration={2200} /> GitHub contributions in the last year
                         </h2>
                     </div>
                     <a
@@ -98,7 +98,7 @@ export async function GitHubActivitySection() {
                                             <span
                                                 key={di}
                                                 title={day ? `${day.count} on ${day.date}` : undefined}
-                                                className="aspect-square w-full rounded-[2px]"
+                                                className="heat-cell aspect-square w-full rounded-[2px]"
                                                 style={{ backgroundColor: day ? LEVEL_COLORS[day.level] : 'transparent' }}
                                             />
                                         );

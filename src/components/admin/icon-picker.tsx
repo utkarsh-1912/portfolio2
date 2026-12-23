@@ -168,14 +168,14 @@ export function IconPicker({
                   setOpen(false);
                   setSearch('');
                 }}
-                className={`flex flex-col items-center justify-center gap-1 p-2  border transition-all ${
+                className={`flex flex-col items-center justify-center rounded-xl border p-2.5 transition-all ${
                   isActive
                     ? 'bg-primary text-primary-foreground border-primary'
                     : 'border-transparent hover:bg-muted hover:border-border text-muted-foreground hover:text-primary'
                 }`}
               >
                 <LucideIcon name={icon.name} className="h-4 w-4" />
-                <span className="text-[8px] leading-tight truncate w-full text-center">{icon.label}</span>
+                <span className="sr-only">{icon.label}</span>
               </button>
             );
           })}

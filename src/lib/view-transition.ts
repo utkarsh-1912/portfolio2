@@ -7,7 +7,7 @@ type Doc = Document & { startViewTransition?: (update: () => void) => { ready: P
  * other. `kind` becomes a class on <html> while it runs (the animations live in globals.css).
  * Without browser support, or with reduced motion, the update simply happens.
  */
-export function withTransition(kind: 'vt-cover' | 'vt-theme', update: () => void) {
+export function withTransition(kind: 'vt-cover' | 'vt-theme' | 'vt-filter', update: () => void) {
     const doc = document as Doc;
     if (!doc.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) {
         update();

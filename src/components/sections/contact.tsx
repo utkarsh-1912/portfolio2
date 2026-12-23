@@ -68,6 +68,8 @@ export function ContactSection({ heroData }: { heroData?: any }) {
           description: result.message,
         });
         form.reset();
+        setSent(true);
+        setTimeout(() => setSent(false), 4000);
       } else {
         toast({
           title: 'Something went wrong',
@@ -79,6 +81,7 @@ export function ContactSection({ heroData }: { heroData?: any }) {
   }
 
   const socials = getSocialLinks(heroData);
+  const [sent, setSent] = React.useState(false);
   const [copied, setCopied] = React.useState(false);
 
   const copyEmail = async () => {
@@ -116,7 +119,7 @@ export function ContactSection({ heroData }: { heroData?: any }) {
                 onClick={copyEmail}
                 className="inline-flex items-center gap-1.5 rounded-full border border-border px-3.5 py-1.5 font-mono text-[11px] uppercase tracking-widest text-muted-foreground transition-colors hover:border-foreground/40 hover:text-foreground"
               >
-                {copied ? <Check className="h-3.5 w-3.5 text-primary" /> : <Copy className="h-3.5 w-3.5" />}
+                {copied ? <Check className="check-draw h-3.5 w-3.5 text-primary" /> : <Copy className="h-3.5 w-3.5" />}
                 {copied ? 'Copied' : 'Copy email'}
               </button>
               <span className="sr-only" aria-live="polite">{copied ? 'Email copied to clipboard' : ''}</span>
@@ -211,8 +214,10 @@ export function ContactSection({ heroData }: { heroData?: any }) {
                     data-magnetic
                     className="group inline-flex h-12 items-center gap-2 rounded-full bg-primary px-7 text-base font-medium text-primary-foreground transition-opacity disabled:opacity-50"
                   >
-                    <RollText>{isPending ? 'Sending…' : 'Send message'}</RollText>
-                    <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
+                    <RollText>{isPending ? 'Sending…' : sent ? 'Sent' : 'Send message'}</RollText>
+                    {sent
+                      ? <Check className="check-draw pop h-4 w-4" aria-hidden="true" />
+                      : <ArrowRight className={isPending ? 'h-4 w-4 animate-pulse' : 'h-4 w-4 transition-transform duration-300 group-hover:translate-x-1'} aria-hidden="true" />}
                   </button>
                 </form>
               </Form>

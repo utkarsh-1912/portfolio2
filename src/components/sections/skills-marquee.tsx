@@ -28,7 +28,7 @@ export async function SkillsMarquee() {
   const row = (hidden: boolean) => (
     <ul className="flex shrink-0 items-center" aria-hidden={hidden || undefined}>
       {names.map((name, i) => (
-        <li key={i} className="flex items-center whitespace-nowrap px-4 font-headline text-4xl font-medium leading-tight tracking-[-0.045em] sm:px-6 sm:text-6xl sm:leading-tight lg:text-7xl lg:leading-tight">
+        <li key={i} className="flex items-center whitespace-nowrap px-4 font-headline text-4xl font-medium leading-tight tracking-[-0.045em] transition-colors duration-300 hover:text-primary sm:px-6 sm:text-6xl sm:leading-tight lg:text-7xl lg:leading-tight">
           {name}
           <span className="ml-8 h-3 w-3 rounded-full bg-primary sm:ml-12" aria-hidden="true" />
         </li>
