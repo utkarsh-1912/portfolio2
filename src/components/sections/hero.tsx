@@ -19,7 +19,8 @@ const HEADLINE = ['Building products.', 'Solving hard engineering problems.'];
 
 /**
  * The chrome </> mark sits behind a headline set as large as the panel allows, right-aligned so
- * the two overlap. On phones they stack. The Exchange theme shows its order book in the mark's place.
+ * the two overlap. On phones they stack. In the Exchange theme the order book takes the left column
+ * and everything else lines up beside it (see exchange.css).
  */
 export async function HeroSection() {
   const heroData = await getHero();
@@ -34,18 +35,18 @@ export async function HeroSection() {
             <ChromeMark className="absolute left-1/2 top-1/2 w-[24rem] -translate-x-1/2 -translate-y-1/2 sm:w-[30rem] lg:left-0 lg:w-[clamp(34rem,48vw,46rem)] lg:-translate-x-[6%] lg:-translate-y-[46%]" />
           </div>
           {/* Exchange theme: its height is reserved while it loads */}
-          <div className="exchange-only min-h-[480px] w-full max-w-[460px]">
+          <div className="exchange-only min-h-[480px] w-full lg:h-full">
             <MarketPanel />
           </div>
         </div>
 
-        <div data-reveal="up" style={{ '--i': 6 } as React.CSSProperties} className="hidden items-center justify-end gap-8 [grid-area:meta] lg:flex">
+        <div data-reveal="up" style={{ '--i': 6 } as React.CSSProperties} className="hero-meta hidden items-center justify-end gap-8 [grid-area:meta] lg:flex">
           <span className="eyebrow"><LocalClock timeZone={CLOCK_TIME_ZONE} label={CLOCK_LABEL} /></span>
           <SocialLinks data={heroData} />
         </div>
 
         {/* The heading's label is the full sentence; the split letters are only the visual */}
-        <h1 aria-label={HEADLINE.join(' ')} className="display relative z-10 self-end text-[clamp(2.7rem,13vw,5.5rem)] [grid-area:head] lg:text-right lg:text-[clamp(4.5rem,min(8.1vw,14.5svh),9rem)]">
+        <h1 aria-label={HEADLINE.join(' ')} className="hero-head display relative z-10 self-end text-[clamp(2.7rem,13vw,5.5rem)] [grid-area:head] lg:text-right lg:text-[clamp(4.5rem,min(8.1vw,14.5svh),7.8rem)]">
           <SplitText text={HEADLINE[0]} delay={1} decorative className="block" />{' '}
           <SplitText text={HEADLINE[1]} delay={3} decorative className="block text-primary" />
         </h1>

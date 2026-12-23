@@ -49,7 +49,7 @@ export function MarketDemo() {
   const tool = 'inline-flex h-8 items-center gap-1.5 rounded-full border border-border px-3 text-xs transition-colors hover:border-foreground/40 hover:bg-muted';
   const cell = 'border-t border-border px-3 py-2 text-right';
 
-  return <section ref={panel} className="market-panel w-full overflow-hidden rounded-[2rem] border border-border bg-card tabular-nums" aria-label="Simulated market data feed">
+  return <section ref={panel} className="market-panel flex h-full w-full flex-col overflow-hidden rounded-[2rem] border border-border bg-card tabular-nums" aria-label="Simulated market data feed">
     <div className="flex flex-wrap items-center justify-between gap-2 px-5 pb-3 pt-5">
       <p className="text-sm font-medium">Order book <span className="font-normal text-muted-foreground">simulated</span></p>
       <div className="flex gap-1.5">
@@ -71,10 +71,10 @@ export function MarketDemo() {
       ))}
     </div>
 
-    {/* Fixed height, so switching views never moves the page */}
-    <div className="mt-4 h-[236px] overflow-hidden text-xs">
-      {view === 'depth' ? <div className="flex h-full flex-col px-5">
-        <svg viewBox="0 0 480 100" preserveAspectRatio="none" role="img" aria-label={`Cumulative depth: ${totalBid} bid units and ${totalAsk} ask units`} className="min-h-0 w-full flex-1">
+    {/* The same height for every view, so switching never moves the page */}
+    <div className="mt-4 flex min-h-[236px] flex-1 flex-col overflow-hidden text-xs">
+      {view === 'depth' ? <div className="flex min-h-0 flex-1 flex-col px-5">
+        <svg viewBox="0 0 480 100" preserveAspectRatio="none" role="img" aria-label={`Cumulative depth: ${totalBid} bid units and ${totalAsk} ask units`} className="h-0 min-h-0 w-full flex-1">
           {[25, 50, 75].map(y => <path key={y} d={`M0 ${y}H480`} stroke="hsl(var(--border))" vectorEffect="non-scaling-stroke" />)}
           <path d={depthArea(feed.bids, true)} fill="hsl(var(--bid) / 0.18)" stroke="hsl(var(--bid))" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
           <path d={depthArea(feed.asks, false)} fill="hsl(var(--ask) / 0.18)" stroke="hsl(var(--ask))" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />

@@ -2,13 +2,12 @@
 
 import Link from 'next/link';
 import { ThemeToggle } from '@/components/theme-toggle';
-import { Menu } from 'lucide-react';
 import { LogoMark } from '@/components/ui/logo-mark';
 import { RollText } from '@/components/ui/roll-text';
 import { OPEN_PALETTE_EVENT } from '@/components/ui/command-palette';
 import { Search } from 'lucide-react';
 import { Button } from '../ui/button';
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '../ui/sheet';
+import { MobileMenu } from './mobile-menu';
 import { useScrollSpy } from '@/hooks/use-scroll-spy';
 import { cn } from '@/lib/utils';
 import { useEffect, useState } from 'react';
@@ -47,19 +46,20 @@ export function SiteHeader() {
     return null;
   }
 
-  const isActive = (item: (typeof navItems)[number]) =>
+  const isActive = (item: { href: string; page?: string }) =>
     pathname === '/' ? item.href === `/#${activeId}` : !!item.page && pathname.startsWith(item.page);
 
   return (
     <header
       className={cn(
-        'sticky top-0 z-50 w-full px-3 pt-3 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]',
+        'sticky top-0 z-50 w-full px-1.5 pt-3 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]',
         hidden && !isSheetOpen && '-translate-y-[120%]'
       )}
     >
       <div
         className={cn(
-          'mx-auto flex h-14 max-w-screen-2xl items-center justify-between rounded-full px-4 pl-5 transition-[background-color,border-color,box-shadow] duration-500',
+          // Padding and width put the logo and button on the same edges as the page content
+          'mx-auto flex h-14 max-w-[1402px] items-center justify-between rounded-full px-[calc(1rem-1px)] transition-[background-color,border-color,box-shadow] duration-500',
           scrolled
             ? 'border border-border bg-background/75 shadow-[0_8px_30px_-12px_hsl(var(--foreground)/0.15)] backdrop-blur-xl'
             : 'border border-transparent'
@@ -99,32 +99,11 @@ export function SiteHeader() {
           <Button asChild size="sm" className="group ml-1 hidden rounded-full px-4 md:inline-flex">
             <Link href="/#contact" data-magnetic data-track="cta_get_in_touch" data-track-label="header"><RollText>Get in touch</RollText></Link>
           </Button>
-          <Sheet open={isSheetOpen} onOpenChange={setIsSheetOpen}>
-            <SheetTrigger asChild>
-              <Button variant="ghost" size="icon" className="rounded-full md:hidden">
-                <Menu className="h-5 w-5" />
-                <span className="sr-only">Open menu</span>
-              </Button>
-            </SheetTrigger>
-            <SheetContent side="right" className="flex flex-col">
-              <SheetHeader>
-                <SheetTitle className="eyebrow text-left">Menu</SheetTitle>
-              </SheetHeader>
-              <nav className="mt-8 flex flex-col gap-2">
-                {[...navItems, { name: 'Contact', href: '/#contact' }].map((item, i) => (
-                  <Link
-                    key={item.name}
-                    href={item.href}
-                    onClick={() => setIsSheetOpen(false)}
-                    className="flex items-baseline gap-3 py-1 font-headline text-4xl font-semibold tracking-tight transition-colors hover:text-primary"
-                  >
-                    <span className="font-mono text-xs text-muted-foreground">0{i + 1}</span>
-                    {item.name}
-                  </Link>
-                ))}
-              </nav>
-            </SheetContent>
-          </Sheet>
+          <MobileMenu
+            open={isSheetOpen}
+            onOpenChange={setIsSheetOpen}
+            items={[...navItems, { name: 'Contact', href: '/#contact' }].map((item) => ({ name: item.name, href: item.href, active: isActive(item) }))}
+          />
         </div>
       </div>
     </header>

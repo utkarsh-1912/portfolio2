@@ -22,7 +22,7 @@ import { Button } from '../ui/button';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '../ui/sheet';
 import { LogoMark } from '../ui/logo-mark';
 import { ThemeToggle } from '../theme-toggle';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 
 const navGroups = [
     {
@@ -49,6 +49,25 @@ const navGroups = [
 ];
 
 function SidebarContent({ currentTab, onNavigate }: { currentTab: string; onNavigate?: () => void }) {
+    const nav = useRef<HTMLElement>(null);
+    // Where the highlight sits; it slides between items as the tab changes
+    const [mark, setMark] = useState<{ top: number; height: number } | null>(null);
+    useEffect(() => {
+        const el = nav.current;
+        if (!el) return;
+        // Measured from the list item, whose position ignores its entry animation, and again
+        // whenever the sidebar resizes: it has no size while hidden on phones
+        const measure = () => {
+            const item = el.querySelector('[aria-current]')?.closest('li');
+            setMark(item?.offsetHeight ? { top: item.offsetTop, height: item.offsetHeight } : null);
+        };
+        measure();
+        const observer = new ResizeObserver(measure);
+        observer.observe(el);
+        return () => observer.disconnect();
+    }, [currentTab]);
+    let order = 0;
+
     const handleLogout = async () => {
         await fetch('/api/auth/logout', { method: 'POST' });
         window.location.href = '/login';
@@ -64,7 +83,8 @@ function SidebarContent({ currentTab, onNavigate }: { currentTab: string; onNavi
                 </Link>
             </div>
 
-            <nav className="flex-1 overflow-y-auto px-3 py-4" aria-label="Admin">
+            <nav ref={nav} className="relative flex-1 overflow-y-auto px-3 py-4" aria-label="Admin">
+                {mark && <span aria-hidden="true" className="absolute inset-x-3 top-0 rounded-full bg-primary transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none" style={{ height: mark.height, transform: `translateY(${mark.top}px)` }} />}
                 {navGroups.map((group) => (
                     <div key={group.label} className="mb-6">
                         <p className="eyebrow px-3 pb-2">{group.label}</p>
@@ -72,15 +92,15 @@ function SidebarContent({ currentTab, onNavigate }: { currentTab: string; onNavi
                             {group.items.map((item) => {
                                 const isActive = currentTab === item.id;
                                 return (
-                                    <li key={item.id}>
+                                    <li key={item.id} className={onNavigate && 'rise'} style={{ '--i': order++ } as React.CSSProperties}>
                                         <Link
                                             href={item.href}
                                             onClick={onNavigate}
                                             aria-current={isActive ? 'page' : undefined}
                                             className={cn(
-                                                'flex items-center gap-3 rounded-full px-3.5 py-2 text-sm transition-colors',
+                                                'relative flex items-center gap-3 rounded-full px-3.5 py-2.5 text-sm transition-colors duration-300',
                                                 isActive
-                                                    ? 'bg-primary text-primary-foreground'
+                                                    ? cn('text-primary-foreground', !mark && 'bg-primary')
                                                     : 'text-muted-foreground hover:bg-muted hover:text-foreground'
                                             )}
                                         >
@@ -146,7 +166,7 @@ export function AdminSidebar() {
                             <span className="sr-only">Open admin menu</span>
                         </Button>
                     </SheetTrigger>
-                    <SheetContent side="left" className="w-72 p-0">
+                    <SheetContent side="left" className="inset-y-1.5 left-1.5 h-auto w-[min(19rem,calc(100vw-3.5rem))] overflow-hidden rounded-[1.5rem] border-0 p-0">
                         <SheetHeader className="sr-only">
                             <SheetTitle>Admin navigation</SheetTitle>
                         </SheetHeader>

@@ -41,6 +41,27 @@ html[data-experience='exchange'] .standard-only {
   display: none !important;
 }
 
+/* Hero: the order book fills the left column; headline and text share the right one, top to bottom */
+@media (min-width: 1024px) {
+  html[data-experience='exchange'] #hero {
+    justify-content: center;
+  }
+  html[data-experience='exchange'] .hero-grid {
+    flex: none;
+    min-height: min(100svh - 0.75rem, 54rem);
+    grid-template: 'visual meta' auto 'visual head' 1fr 'visual text' auto / minmax(0, 5fr) minmax(0, 7fr);
+    column-gap: clamp(2.5rem, 5vw, 4.75rem);
+  }
+  html[data-experience='exchange'] .hero-meta {
+    justify-content: space-between;
+  }
+  html[data-experience='exchange'] .hero-head {
+    align-self: center;
+    text-align: left;
+    font-size: clamp(3.25rem, 5.7vw, 5.1rem);
+  }
+}
+
 /* Order book colours (components/exchange/market-demo.tsx) */
 .market-panel {
   --bid: 195 60% 68%;

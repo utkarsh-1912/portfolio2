@@ -1,10 +1,11 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { ArrowUpRight, Search } from 'lucide-react';
 import { ProjectModal, type ProjectModalData } from '@/components/ui/project-modal';
 import { SectionHeading } from '@/components/ui/section-heading';
+import { OPEN_PROJECT_EVENT } from '@/components/ui/command-palette';
 import { RevealObserver } from '@/components/ui/reveal-observer';
 import { closeToCover, openFromCover } from '@/lib/view-transition';
 import { cn } from '@/lib/utils';
@@ -16,6 +17,25 @@ export function ProjectsPageClient({ projects }: { projects: ProjectCardData[] }
     const [selected, setSelected] = useState<ProjectModalData | null>(null);
     const [search, setSearch] = useState('');
     const [activeTag, setActiveTag] = useState<string | null>(null);
+
+    // Search opens a project here: by event on this page, by hash when coming from another one
+    useEffect(() => {
+        const show = (id: number) => {
+            const project = projects.find((p) => p.id === id);
+            if (!project) return;
+            setSearch('');
+            setActiveTag(null);
+            setSelected(project);
+        };
+        const fromHash = /^#project-(\d+)$/.exec(window.location.hash);
+        if (fromHash) {
+            window.history.replaceState(null, '', window.location.pathname);
+            show(Number(fromHash[1]));
+        }
+        const onOpen = (e: Event) => show((e as CustomEvent<number>).detail);
+        window.addEventListener(OPEN_PROJECT_EVENT, onOpen);
+        return () => window.removeEventListener(OPEN_PROJECT_EVENT, onOpen);
+    }, [projects]);
 
     // Most-used tags first
     const topTags = useMemo(() => {

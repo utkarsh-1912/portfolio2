@@ -76,6 +76,16 @@ export function SessionTape() {
     const entries = useSession();
     const [open, setOpen] = useState(false);
     const [expanded, setExpanded] = useState<number | null>(null);
+    // On the home page it waits until the hero, whose buttons share this corner, has scrolled away
+    const [clear, setClear] = useState(false);
+    useEffect(() => {
+        const hero = pathname === '/' ? document.getElementById('hero') : null;
+        if (!hero) { setClear(true); return; }
+        const io = new IntersectionObserver(([entry]) => setClear(!entry.isIntersecting), { rootMargin: '0px 0px -55% 0px' });
+        io.observe(hero);
+        return () => io.disconnect();
+    }, [pathname]);
+    const shown = clear || open;
     const toggle = useRef<HTMLButtonElement>(null);
     const close = useRef<HTMLButtonElement>(null);
 
@@ -145,7 +155,7 @@ export function SessionTape() {
                 type="button"
                 aria-expanded={open}
                 onClick={() => setOpen(!open)}
-                className="flex h-12 max-w-[calc(100vw-5.75rem)] items-center gap-2.5 rounded-full border border-border bg-background/90 pl-3 pr-5 text-sm shadow-lg backdrop-blur-xl transition-colors hover:border-foreground/40"
+                className={cn('flex h-12 max-w-[calc(100vw-5.75rem)] items-center gap-2.5 rounded-full border border-border bg-background/90 pl-3 pr-5 text-sm shadow-lg backdrop-blur-xl transition-[border-color,opacity,transform,visibility] duration-500 hover:border-foreground/40 motion-reduce:transition-none', !shown && 'invisible translate-y-4 opacity-0')}
             >
                 <span className="shrink-0 rounded-full bg-primary px-2 py-0.5 font-mono text-xs text-primary-foreground">35={last.type}</span>
                 {/* Keyed, so each new message slides in */}

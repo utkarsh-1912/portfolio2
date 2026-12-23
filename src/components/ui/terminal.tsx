@@ -2,10 +2,11 @@
 
 import { useState, useRef, useEffect, useMemo, useCallback } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
-import { SquareTerminal, ArrowUpRight, CornerDownLeft, ChevronRight } from 'lucide-react';
+import { SquareTerminal, ArrowUpRight, CornerDownLeft, ChevronRight, X } from 'lucide-react';
 import { useTheme } from '@/components/theme-provider';
 import { useExperience } from '@/components/exchange/experience-provider';
 import { LogoMark } from '@/components/ui/logo-mark';
+import { usePresence } from '@/hooks/use-presence';
 import { cn } from '@/lib/utils';
 import { articleHref } from '@/lib/site';
 import { trackEvent } from '@/lib/analytics';
@@ -73,6 +74,7 @@ export function TerminalUI({ data }: { data?: TerminalData }) {
     const { theme, setTheme } = useTheme();
     const { setExperience } = useExperience();
     const [isOpen, setIsOpen] = useState(false);
+    const { mounted, closing } = usePresence(isOpen);
     const [entries, setEntries] = useState<Entry[]>([]);
     const [input, setInput] = useState('');
     const [past, setPast] = useState<string[]>([]);
@@ -500,6 +502,13 @@ export function TerminalUI({ data }: { data?: TerminalData }) {
         setInput('');
     };
 
+    /** Commands that take an argument are filled in to be finished; everything else runs straight away. */
+    const choose = (c: string) => {
+        if (!c.includes(' ') && lookup(c)?.complete) setInput(c + ' ');
+        else { run(c); setInput(''); }
+        inputRef.current?.focus();
+    };
+
     if (pathname.startsWith('/admin') || pathname.startsWith('/login')) return null;
 
     return (
@@ -520,9 +529,10 @@ export function TerminalUI({ data }: { data?: TerminalData }) {
                 </button>
             )}
 
-            {isOpen && (
+            {mounted && (
                 <div
-                    className="fixed inset-0 z-[150] flex items-end justify-center bg-background/60 backdrop-blur-md animate-in fade-in duration-300 sm:items-center sm:p-6"
+                    data-closing={closing}
+                    className="overlay-backdrop fixed inset-0 z-[150] flex items-end justify-center sm:items-center sm:p-6"
                     onClick={(e) => { if (e.target === e.currentTarget) setIsOpen(false); }}
                 >
                     <div
@@ -537,59 +547,64 @@ export function TerminalUI({ data }: { data?: TerminalData }) {
                             else if (!event.shiftKey && event.target === last) { event.preventDefault(); first?.focus(); }
                         }}
                         aria-label="Terminal"
-                        className="flex h-[100svh] w-full flex-col overflow-hidden border border-border bg-card font-mono text-[13px] shadow-2xl animate-in slide-in-from-bottom-6 duration-500 sm:h-[min(640px,85svh)] sm:max-w-3xl sm:rounded-2xl"
+                        className="overlay-panel flex h-dvh w-full origin-bottom-right flex-col overflow-hidden bg-background shadow-2xl sm:h-[min(700px,88svh)] sm:max-w-5xl sm:rounded-[2rem]"
                     >
-                        {/* Title bar */}
-                        <div className="flex shrink-0 items-center gap-3 border-b border-border px-4 py-3">
-                            <div className="flex gap-1.5">
-                                <button type="button" aria-label="Close terminal" onClick={() => setIsOpen(false)} className="h-3 w-3 rounded-full bg-[#ff5f57] transition-opacity hover:opacity-80" />
-                                <button type="button" aria-label="Clear terminal" onClick={() => setEntries([])} className="h-3 w-3 rounded-full bg-[#febc2e] transition-opacity hover:opacity-80" />
-                                <span className="h-3 w-3 rounded-full bg-[#28c840]" />
+                        <header className="flex shrink-0 items-center gap-3 py-3 pl-5 pr-3 sm:pl-7">
+                            <LogoMark className="h-6 w-6" />
+                            <h2 className="font-headline text-xl font-medium tracking-[-0.03em]">Terminal</h2>
+                            <span className="hidden font-mono text-xs text-muted-foreground sm:inline">guest@utkristi</span>
+                            <div className="ml-auto flex items-center gap-1.5">
+                                <button type="button" onClick={() => { setEntries([]); inputRef.current?.focus(); }} className="h-10 rounded-full px-4 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground">Clear</button>
+                                <button type="button" aria-label="Close terminal" onClick={() => setIsOpen(false)} className="flex h-10 w-10 items-center justify-center rounded-full bg-muted transition-colors hover:bg-foreground hover:text-background">
+                                    <X className="h-4 w-4" aria-hidden="true" />
+                                </button>
                             </div>
-                            <span className="flex-1 truncate text-center text-xs text-muted-foreground">guest@utkristi: ~</span>
-                            <span className="hidden text-[11px] text-muted-foreground sm:inline">esc to close</span>
+                        </header>
+
+                        <div className="flex min-h-0 flex-1 gap-1.5 px-1.5">
+                            {/* Every command, one click away (wide screens) */}
+                            <nav aria-label="Commands" className="hidden w-60 shrink-0 overflow-y-auto rounded-[1.5rem] bg-muted p-2 lg:block">
+                                {commands.filter((c) => c.description && !['echo', 'date', 'exit', 'clear'].includes(c.name)).map((c, i) => (
+                                    <button
+                                        key={c.name}
+                                        type="button"
+                                        onClick={() => choose(c.name)}
+                                        style={{ '--i': i } as React.CSSProperties}
+                                        className="rise block w-full rounded-2xl px-4 py-2 text-left transition-colors hover:bg-background"
+                                    >
+                                        <span className="block font-mono text-[13px]">{c.name}</span>
+                                        <span className="block truncate text-xs text-muted-foreground">{c.description}</span>
+                                    </button>
+                                ))}
+                            </nav>
+
+                            <div ref={bodyRef} className="min-w-0 flex-1 overflow-y-auto overscroll-contain rounded-[1.5rem] bg-muted/50 p-4 font-mono text-[13px] leading-relaxed sm:p-6" onClick={() => { if (!window.getSelection()?.toString()) inputRef.current?.focus(); }}>
+                                {entries.map((entry) => (
+                                    <div key={entry.id} className={cn('animate-in fade-in slide-in-from-bottom-2 duration-300', entry.kind === 'input' ? 'mb-3 mt-7 first:mt-0' : 'mb-3')}>
+                                        {entry.kind === 'input' ? (
+                                            <span className="inline-block max-w-full break-all rounded-full bg-foreground px-3.5 py-1 text-background">{entry.content}</span>
+                                        ) : (
+                                            <div className="whitespace-pre-wrap text-foreground/80 [overflow-wrap:anywhere]">{entry.content}</div>
+                                        )}
+                                    </div>
+                                ))}
+                            </div>
                         </div>
 
-                        {/* Output */}
-                        <div ref={bodyRef} className="flex-1 overflow-y-auto px-4 py-5 sm:px-6" onClick={() => inputRef.current?.focus()}>
-                            {entries.map((entry) => (
-                                <div key={entry.id} className="mb-3 animate-in fade-in slide-in-from-bottom-1 duration-300">
-                                    {entry.kind === 'input' ? (
-                                        <div className="flex gap-2">
-                                            <ChevronRight className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
-                                            <span className="break-all text-foreground">{entry.content}</span>
-                                        </div>
-                                    ) : (
-                                        <div className="whitespace-pre-wrap text-foreground/80">{entry.content}</div>
-                                    )}
-                                </div>
-                            ))}
-                        </div>
-
-                        {/* Suggestions + quick commands */}
-                        <div className="flex shrink-0 gap-2 overflow-x-auto border-t border-border px-4 py-2.5 [scrollbar-width:none] sm:px-6">
+                        {/* Completions while typing; otherwise shortcuts on screens without the command list */}
+                        <div className={cn('flex shrink-0 gap-1.5 overflow-x-auto px-4 pt-2.5 [scrollbar-width:none]', !candidates.length && 'lg:hidden')}>
                             {(candidates.length ? candidates : QUICK).map((c) => (
-                                <button
-                                    key={c}
-                                    type="button"
-                                    onClick={() => {
-                                        // Commands that take an argument get pre-filled; everything else runs straight away
-                                        if (!c.includes(' ') && lookup(c)?.complete) { setInput(c + ' '); inputRef.current?.focus(); }
-                                        else { run(c); setInput(''); }
-                                    }}
-                                    className="shrink-0 rounded-full border border-border px-3 py-1 text-[11px] text-muted-foreground transition-colors hover:border-foreground/40 hover:text-foreground"
-                                >
+                                <button key={c} type="button" onClick={() => choose(c)} className="shrink-0 rounded-full border border-border px-3.5 py-1.5 font-mono text-xs text-muted-foreground transition-colors hover:border-foreground/40 hover:text-foreground">
                                     {c}
                                 </button>
                             ))}
                         </div>
 
-                        {/* Prompt */}
-                        <form onSubmit={submit} className="flex shrink-0 items-center gap-2 border-t border-border px-4 py-3.5 sm:px-6">
+                        <form onSubmit={submit} className="m-2.5 flex h-14 shrink-0 items-center gap-3 rounded-full border border-input pl-5 pr-2 font-mono text-base transition-colors focus-within:border-primary sm:text-sm">
                             <ChevronRight className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
-                            <div className="relative flex-1">
+                            <div className="relative min-w-0 flex-1">
                                 {/* Inline ghost completion */}
-                                <span aria-hidden="true" className="pointer-events-none absolute inset-0 whitespace-pre text-muted-foreground/50">
+                                <span aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden whitespace-pre text-muted-foreground/60">
                                     <span className="invisible">{input}</span>
                                     {ghost}
                                 </span>
@@ -599,8 +614,8 @@ export function TerminalUI({ data }: { data?: TerminalData }) {
                                     onChange={(e) => { setInput(e.target.value); setPastIndex(-1); }}
                                     onKeyDown={onKeyDown}
                                     aria-label="Terminal command"
-                                    placeholder={entries.length ? '' : 'type a command…'}
-                                    className="relative w-full bg-transparent text-foreground caret-primary outline-none placeholder:text-muted-foreground/50"
+                                    placeholder="Type a command"
+                                    className="relative w-full bg-transparent text-foreground caret-primary outline-none placeholder:text-muted-foreground"
                                     spellCheck={false}
                                     autoComplete="off"
                                     autoCapitalize="off"
@@ -608,8 +623,8 @@ export function TerminalUI({ data }: { data?: TerminalData }) {
                                     enterKeyHint="send"
                                 />
                             </div>
-                            <button type="submit" disabled={!input.trim()} aria-label="Run command" className="rounded-full p-1.5 text-muted-foreground transition-colors hover:text-foreground disabled:opacity-30">
-                                <CornerDownLeft className="h-4 w-4" />
+                            <button type="submit" disabled={!input.trim()} aria-label="Run command" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground transition-[opacity,background-color,color] disabled:bg-muted disabled:text-muted-foreground">
+                                <CornerDownLeft className="h-4 w-4" aria-hidden="true" />
                             </button>
                         </form>
                     </div>

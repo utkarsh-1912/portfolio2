@@ -144,6 +144,36 @@ test.describe('terminal', () => {
     });
 });
 
+test.describe('search and menu', () => {
+    test('search finds a project and opens it', async ({ page }) => {
+        await page.goto('/');
+        const search = page.getByRole('dialog', { name: 'Search' });
+        await expect(async () => {
+            await page.evaluate(() => window.dispatchEvent(new Event('palette:open')));
+            await expect(search).toBeVisible({ timeout: 1000 });
+        }).toPass({ timeout: 30_000 });
+        await search.getByRole('button', { name: 'Projects' }).click();
+        const first = search.getByRole('option').first();
+        const title = (await first.textContent())!.trim();
+        await first.click();
+        await expect(search).toBeHidden();
+        await expect(page.getByRole('dialog').locator('h2')).toHaveText(title, { timeout: 30_000 });
+    });
+
+    test('phone menu opens and scrolls to a section', async ({ page, isMobile }) => {
+        test.skip(!isMobile, 'the menu button is phone-only');
+        await page.goto('/');
+        const menu = page.getByRole('dialog', { name: 'Menu' });
+        await expect(async () => {
+            if (!(await menu.isVisible())) await page.getByRole('button', { name: 'Open menu' }).click();
+            await expect(menu).toBeVisible({ timeout: 1000 });
+        }).toPass({ timeout: 30_000 });
+        await menu.getByRole('link', { name: 'About' }).click();
+        await expect(menu).toBeHidden();
+        await expect(page.locator('#about')).toBeInViewport();
+    });
+});
+
 test.describe('security and SEO', () => {
     test('admin requires a login', async ({ page }) => {
         await page.goto('/admin');

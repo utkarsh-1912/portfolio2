@@ -656,3 +656,91 @@ html.js [data-reveal]:not([data-in]) .heat-col {
     filter: none !important;
   }
 }
+
+/* ------------------------------------------------------------------ */
+/* Overlays: phone menu, terminal, search, admin drawer                */
+/* ------------------------------------------------------------------ */
+@keyframes fade { from { opacity: 0; } }
+@keyframes fade-away { to { opacity: 0; } }
+@keyframes overlay-open {
+  from { opacity: 0; transform: translateY(2rem) scale(0.94); }
+}
+@keyframes overlay-close {
+  to { opacity: 0; transform: translateY(1.25rem) scale(0.96); }
+}
+@keyframes rise {
+  from { opacity: 0; transform: translateY(1.5rem); }
+}
+@keyframes menu-open {
+  from { clip-path: circle(0 at calc(100% - 2.5rem) 2.5rem); }
+  to { clip-path: circle(150% at calc(100% - 2.5rem) 2.5rem); }
+}
+@keyframes menu-close {
+  from { clip-path: circle(150% at calc(100% - 2.5rem) 2.5rem); }
+  to { clip-path: circle(0 at calc(100% - 2.5rem) 2.5rem); }
+}
+.overlay-backdrop {
+  background: hsl(var(--canvas) / 0.72);
+  backdrop-filter: blur(12px);
+  animation: fade 0.3s ease-out;
+}
+.overlay-backdrop[data-closing='true'] {
+  pointer-events: none;
+  animation: fade-away 0.26s ease-in forwards;
+}
+.overlay-panel {
+  animation: overlay-open 0.5s var(--ease-out);
+}
+[data-closing='true'] > .overlay-panel {
+  animation: overlay-close 0.26s ease-in forwards;
+}
+.rise {
+  animation: rise 0.55s var(--ease-out) calc(var(--i, 0) * 35ms + 80ms) backwards;
+}
+.menu-sheet[data-state='open'] {
+  animation: menu-open 0.75s var(--ease-in-out);
+}
+.menu-sheet[data-state='closed'] {
+  animation: menu-close 0.45s var(--ease-in-out) forwards;
+}
+.menu-sheet[data-state='open'] .menu-line {
+  animation: rise 0.7s var(--ease-out) calc(var(--i, 0) * 60ms + 220ms) backwards;
+}
+/* Two lines that cross into an X */
+.burger {
+  position: relative;
+  width: 1.375rem;
+  height: 0.5rem;
+}
+.burger i {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1.75px;
+  border-radius: 2px;
+  background: currentColor;
+}
+.burger i + i {
+  inset: auto 0 0;
+}
+.burger[data-open] i {
+  top: calc(50% - 0.875px);
+  bottom: auto;
+  transform: rotate(45deg);
+  animation: burger-a 0.55s var(--ease-out) 0.2s backwards;
+}
+.burger[data-open] i + i {
+  transform: rotate(-45deg);
+  animation-name: burger-b;
+}
+@keyframes burger-a { from { transform: translateY(-3.1px); } }
+@keyframes burger-b { from { transform: translateY(3.1px); } }
+@media (prefers-reduced-motion: reduce) {
+  .overlay-backdrop,
+  .overlay-panel,
+  .rise,
+  .menu-sheet[data-state],
+  .menu-sheet[data-state] .menu-line,
+  .burger[data-open] i {
+    animation: none !important;
+  }
+}
