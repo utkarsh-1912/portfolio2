@@ -133,21 +133,26 @@ export function ChromeMark({ scroll = 'leave', className }: { scroll?: 'leave' |
         let slow = 0;
         let spread = scroll === 'enter' ? 0.32 : 0;
         let visible = false;
+        // Where the canvas sits in the page. Measured when that can change, not on every frame
+        let middle = 0;
+        let drawn = 0;
+        let active = 0;
 
         const paint = () => gl.uniform3fv(u.uAccent, tokenRgb(canvas, '--chrome'));
         const resize = () => {
-            const size = Math.round(Math.min(canvas.clientWidth * Math.min(devicePixelRatio, 1.75), 1000) * quality);
+            const size = Math.round(Math.min(canvas.clientWidth * Math.min(devicePixelRatio, 1.5), 720) * quality);
             if (!size) return;
+            const box = canvas.getBoundingClientRect();
+            middle = box.top + scrollY + box.height / 2;
             canvas.width = canvas.height = size;
             gl.viewport(0, 0, size, size);
             gl.uniform2f(u.uRes, size, size);
         };
 
         const draw = () => {
-            const box = canvas.getBoundingClientRect();
             const target = still.matches ? 0
                 : scroll === 'leave' ? clamp01(scrollY / innerHeight) * 0.32
-                : clamp01((box.top + box.height / 2 - innerHeight * 0.5) / (innerHeight * 0.6)) * 0.32;
+                : clamp01((middle - scrollY - innerHeight * 0.5) / (innerHeight * 0.6)) * 0.32;
             spread += (target - spread) * 0.12;
             lean.x += (pointer.x - lean.x) * 0.06;
             lean.y += (pointer.y - lean.y) * 0.06;
@@ -162,7 +167,11 @@ export function ChromeMark({ scroll = 'leave', className }: { scroll?: 'leave' |
             const dt = last ? now - last : 16;
             last = now;
             clock += Math.min(dt, 50) / 1000;
-            draw();
+            // Full speed while the visitor scrolls or moves the pointer; half that is plenty for the slow turn
+            if (now - active < 700 || now - drawn > 30) {
+                drawn = now;
+                draw();
+            }
             // Several slow frames in a row: drop the resolution a step, and give up animating if that isn't enough
             slow = dt > 34 ? slow + 1 : Math.max(0, slow - 1);
             if (slow > 14) {
@@ -191,13 +200,15 @@ export function ChromeMark({ scroll = 'leave', className }: { scroll?: 'leave' |
             if (e.pointerType !== 'mouse') return;
             pointer.x = (e.clientX / innerWidth) * 2 - 1;
             pointer.y = (e.clientY / innerHeight) * 2 - 1;
+            active = performance.now();
         };
+        const onScroll = () => { active = performance.now(); };
         const onLost = () => { cancelAnimationFrame(frame); setLive(false); };
 
         paint();
         resize();
 
-        const io = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; sync(); if (visible) setLive(true); }, { rootMargin: '100px' });
+        const io = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; resize(); sync(); if (visible) setLive(true); }, { rootMargin: '100px' });
         const ro = new ResizeObserver(() => { resize(); redraw(); });
         const theme = new MutationObserver(() => { paint(); redraw(); });
         io.observe(canvas);
@@ -206,6 +217,7 @@ export function ChromeMark({ scroll = 'leave', className }: { scroll?: 'leave' |
         still.addEventListener('change', sync);
         canvas.addEventListener('webglcontextlost', onLost);
         window.addEventListener('pointermove', onPointer, { passive: true });
+        window.addEventListener('scroll', onScroll, { passive: true });
         return () => {
             cancelAnimationFrame(frame);
             cancelAnimationFrame(queued);
@@ -215,6 +227,7 @@ export function ChromeMark({ scroll = 'leave', className }: { scroll?: 'leave' |
             still.removeEventListener('change', sync);
             canvas.removeEventListener('webglcontextlost', onLost);
             window.removeEventListener('pointermove', onPointer);
+            window.removeEventListener('scroll', onScroll);
         };
     }, [scroll]);
 

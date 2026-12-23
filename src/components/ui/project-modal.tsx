@@ -92,7 +92,7 @@ export function ProjectModal({ project, onClose, projects, onSelect }: ProjectMo
     return (
         createPortal(<div
             ref={overlayRef}
-            className="fixed inset-0 z-[200] flex items-end justify-center bg-background/70 backdrop-blur-md animate-in fade-in duration-300 sm:items-center sm:p-6"
+            className="fixed inset-0 z-[200] flex items-end justify-center bg-background/85 animate-in fade-in duration-300 sm:items-center sm:p-6"
             onClick={(e) => { if (e.target === overlayRef.current) onClose(); }}
         >
             <div

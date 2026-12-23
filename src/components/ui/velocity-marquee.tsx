@@ -9,6 +9,8 @@ export function VelocityMarquee({ children }: { children: React.ReactNode }) {
     useEffect(() => {
         const el = track.current;
         if (!el || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        // Looked up once: asking for it every frame makes the browser recalculate styles
+        const animation = el.getAnimations()[0];
         let frame = 0;
         let lastY = scrollY;
         let rate = 1;
@@ -17,7 +19,7 @@ export function VelocityMarquee({ children }: { children: React.ReactNode }) {
             lastY = scrollY;
             rate += (1 + speed - rate) * 0.1;
             const settled = rate < 1.01;
-            el.getAnimations()[0]?.updatePlaybackRate(settled ? 1 : rate);
+            animation?.updatePlaybackRate(settled ? 1 : rate);
             frame = settled && speed === 0 ? 0 : requestAnimationFrame(tick);
         };
         const onScroll = () => { if (!frame) frame = requestAnimationFrame(tick); };

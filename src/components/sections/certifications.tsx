@@ -65,9 +65,9 @@ export async function CertificationRows() {
     return (
         <div id="certifications">
             <h3 className="font-headline text-2xl font-semibold tracking-tight">Certifications</h3>
-            <ul className="rows mt-5 border-t border-border">
+            <ul className="mt-5 border-t border-border">
                 {certs.map((cert) => (
-                    <li key={cert.id} className="flex flex-wrap items-center gap-x-5 gap-y-3 border-b border-border py-5">
+                    <li key={cert.id} data-reveal="up" className="flex flex-wrap items-center gap-x-5 gap-y-3 border-b border-border py-5">
                         {cert.imageUrl ? (
                             // eslint-disable-next-line @next/next/no-img-element
                             <img src={cert.imageUrl} alt="" loading="lazy" className="h-12 w-12 shrink-0 object-contain" />

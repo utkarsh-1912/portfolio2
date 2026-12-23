@@ -61,7 +61,7 @@ export function SiteHeader() {
           // Padding and width put the logo and button on the same edges as the page content
           'mx-auto flex h-14 max-w-[1402px] items-center justify-between rounded-full px-[calc(1rem-1px)] transition-[background-color,border-color,box-shadow] duration-500',
           scrolled
-            ? 'border border-border bg-background/75 shadow-[0_8px_30px_-12px_hsl(var(--foreground)/0.15)] backdrop-blur-xl'
+            ? 'border border-border bg-background/95 shadow-[0_8px_30px_-12px_hsl(var(--foreground)/0.15)]'
             : 'border border-transparent'
         )}
       >

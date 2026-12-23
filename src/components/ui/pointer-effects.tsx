@@ -64,6 +64,7 @@ export function PointerEffects() {
         const onMove = (e: PointerEvent) => {
             target.x = e.clientX;
             target.y = e.clientY;
+            if (!frame) frame = requestAnimationFrame(tick);
             setVisible(true);
 
             const el = e.target instanceof Element ? e.target : null;
@@ -134,9 +135,10 @@ export function PointerEffects() {
             pos.x += (target.x - pos.x) * 0.2;
             pos.y += (target.y - pos.y) * 0.2;
             if (ring.current) ring.current.style.transform = `translate3d(${pos.x}px, ${pos.y}px, 0)`;
-            frame = requestAnimationFrame(tick);
+            // Sleeps once it has caught up, so a resting pointer costs nothing
+            const settled = Math.abs(target.x - pos.x) + Math.abs(target.y - pos.y) < 0.2;
+            frame = settled ? 0 : requestAnimationFrame(tick);
         };
-        frame = requestAnimationFrame(tick);
 
         window.addEventListener('pointermove', onMove, { passive: true });
         window.addEventListener('pointerdown', onPress, { passive: true });

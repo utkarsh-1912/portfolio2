@@ -205,28 +205,17 @@ html {
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
 }
 
-/* Film grain overlay */
+/* Film grain overlay. Still on purpose: moving it redraws the whole screen on every frame */
 .grain {
   position: fixed;
-  inset: -50%;
-  width: 200%;
-  height: 200%;
+  inset: 0;
   pointer-events: none;
   z-index: 100;
   opacity: 0.05;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  animation: film 0.6s steps(6) infinite;
 }
 .dark .grain {
   opacity: 0.08;
-}
-@keyframes film {
-  0% { transform: translate(0, 0); }
-  20% { transform: translate(-5%, -10%); }
-  40% { transform: translate(3%, -15%); }
-  60% { transform: translate(12%, 9%); }
-  80% { transform: translate(9%, 4%); }
-  100% { transform: translate(-1%, 7%); }
 }
 
 /* Reveal on enter. Content is only hidden once JS has flagged <html class="js">,
@@ -279,7 +268,6 @@ html.js [data-reveal='unclip']:not([data-in]) > img {
 }
 .split-char {
   display: inline-block;
-  will-change: transform;
 }
 html.js [data-reveal='chars'] .split-char {
   transition: transform 1s var(--ease-out);
@@ -390,10 +378,11 @@ html.intro-active .intro-loader {
 
 /* Scroll-driven effects: progressive enhancement (Chromium/Safari). */
 @keyframes word-fill {
-  from { opacity: 0.16; }
+  /* Colour, not opacity: fading opacity would give every word its own layer */
+  from { color: hsl(var(--foreground) / 0.16); }
 }
 @keyframes stack-recede {
-  to { transform: scale(0.93); filter: brightness(0.82); }
+  to { transform: scale(0.93); }
 }
 @keyframes grow-y {
   from { transform: scaleY(0); }
@@ -680,8 +669,7 @@ html.js [data-reveal]:not([data-in]) .heat-col {
   to { clip-path: circle(0 at calc(100% - 2.5rem) 2.5rem); }
 }
 .overlay-backdrop {
-  background: hsl(var(--canvas) / 0.72);
-  backdrop-filter: blur(12px);
+  background: hsl(var(--canvas) / 0.88);
   animation: fade 0.3s ease-out;
 }
 .overlay-backdrop[data-closing='true'] {
