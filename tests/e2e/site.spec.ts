@@ -9,6 +9,25 @@ function trackErrors(page: Page) {
     return errors;
 }
 
+// Netlify adds a comment and line breaks to every page's <head>. React must still match the page it
+// was sent: if it can't, it throws #418 and rebuilds everything, which is slow and shifts the layout.
+for (const path of ['/', '/about', '/projects', '/blog']) {
+    test(`${path} hydrates with Netlify's text in the head`, async ({ page }) => {
+        const errors = trackErrors(page);
+        await page.route((url) => url.pathname === path, async (route) => {
+            if (route.request().resourceType() !== 'document') return route.fallback();
+            const response = await route.fetch();
+            const html = await response.text();
+            const body = html.replace(/<meta charSet="utf-8"\/>/i, '$&\n<!-- hosting note -->\n');
+            expect(body).not.toBe(html);
+            await route.fulfill({ response, body });
+        });
+        await page.goto(path);
+        await page.waitForLoadState('networkidle');
+        expect(errors).toEqual([]);
+    });
+}
+
 test.describe('home page', () => {
     test('renders every section without runtime errors', async ({ page }) => {
         const errors = trackErrors(page);

@@ -1,6 +1,7 @@
+import Image from 'next/image';
 import { ArrowUpRight, Award } from 'lucide-react';
 import { getCertifications } from '@/db/queries';
-import { hasLink } from '@/lib/images';
+import { hasLink, skipOptimization } from '@/lib/images';
 import { formatMonth } from '@/lib/timeline';
 
 type Certification = Awaited<ReturnType<typeof getCertifications>>[number];
@@ -27,8 +28,7 @@ export function CertificationCard({ cert, index }: { cert: Certification; index:
             <span aria-hidden="true" className="pointer-events-none absolute -right-20 -top-20 h-56 w-56 rounded-full bg-primary/10 blur-3xl" />
             <div className="relative flex items-start justify-between gap-6">
                 {cert.imageUrl ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={cert.imageUrl} alt="" className="h-16 w-16 object-contain" />
+                    <Image src={cert.imageUrl} alt="" width={64} height={64} unoptimized={skipOptimization(cert.imageUrl)} className="h-16 w-16 object-contain" />
                 ) : (
                     <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-muted">
                         <Award className="h-6 w-6 text-primary" />
@@ -69,8 +69,7 @@ export async function CertificationRows() {
                 {certs.map((cert) => (
                     <li key={cert.id} data-reveal="up" className="flex flex-wrap items-center gap-x-5 gap-y-3 border-b border-border py-5">
                         {cert.imageUrl ? (
-                            // eslint-disable-next-line @next/next/no-img-element
-                            <img src={cert.imageUrl} alt="" loading="lazy" className="h-12 w-12 shrink-0 object-contain" />
+                            <Image src={cert.imageUrl} alt="" width={48} height={48} unoptimized={skipOptimization(cert.imageUrl)} className="h-12 w-12 shrink-0 object-contain" />
                         ) : (
                             <Award aria-hidden="true" className="h-6 w-6 shrink-0 text-primary" />
                         )}

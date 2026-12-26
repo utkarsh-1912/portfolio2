@@ -4,7 +4,8 @@ import { getAbout, getSkills, getCertifications, getHero } from '@/db/queries';
 import { AboutPageClient } from '@/components/sections/about-page-client';
 import { LiveStats, LiveStatsSkeleton } from '@/components/sections/live-stats';
 
-export const dynamic = 'force-dynamic';
+// Served from cache; admin saves refresh it at once, and a page built during a database blip heals in 5 minutes
+export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: 'About',

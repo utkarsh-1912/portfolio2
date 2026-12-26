@@ -3,7 +3,8 @@ import { getBlogs } from '@/db/queries';
 import { toArticleSummary } from '@/lib/site';
 import { BlogPageClient } from '@/components/sections/blog-page-client';
 
-export const dynamic = 'force-dynamic';
+// Served from cache; admin saves refresh it at once, and a page built during a database blip heals in 5 minutes
+export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: 'Writing',

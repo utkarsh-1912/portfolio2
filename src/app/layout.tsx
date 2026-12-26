@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next';
+import { Inter, Inter_Tight, JetBrains_Mono } from 'next/font/google';
 import './globals.css';
 import './exchange.css';
 import './motion.css';
@@ -24,6 +25,13 @@ import { JsonLd, personSchema } from '@/components/seo/json-ld';
 import { CommandPalette } from '@/components/ui/command-palette';
 import { SessionTape } from '@/components/ui/session-tape';
 import { TrackClicks } from '@/components/ui/track-clicks';
+
+// Downloaded at build time and served from this site; tailwind.config.ts uses the variables
+const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
+const interTight = Inter_Tight({ subsets: ['latin'], variable: '--font-inter-tight' });
+// Only used for small labels, so it doesn't compete with the first paint
+const jetbrainsMono = JetBrains_Mono({ subsets: ['latin'], variable: '--font-jetbrains-mono', preload: false });
+
 const DESCRIPTION =
   'Utkarsh Gupta is a software engineer working on electronic trading systems, backend systems and agentic AI. Projects, writing and contact.';
 
@@ -72,23 +80,17 @@ export default async function RootLayout({
 
   const terminalData = { hero, about, projects: projects.map(toProjectSummary), blogs: blogs.map(toArticleSummary), education, skills, certifications };
   return (
-    <html lang="en" suppressHydrationWarning>
-      <head>
-        {/* Before paint: flag JS (reveal animations hide content up front) and decide whether the
-            first-visit intro loader shows (not seen this session, motion allowed, not the admin), and
-            apply the theme (saved choice, else the OS setting) so there's no light/dark flash */}
-        <script dangerouslySetInnerHTML={{ __html: `(function(){var d=document.documentElement;d.classList.add('js');try{var t=localStorage.getItem('utkristi-portfolio-theme');if(t!=='light'&&t!=='dark'){t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}d.classList.add(t)}catch(e){}try{if(localStorage.getItem('utkristi-experience')==='exchange'&&location.pathname.indexOf('/admin')!==0&&location.pathname.indexOf('/login')!==0){d.dataset.experience='exchange'}}catch(e){}try{var p=location.pathname;if(!sessionStorage.getItem('utkristi-intro')&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&p.indexOf('/admin')!==0&&p.indexOf('/login')!==0){d.classList.add('intro-active')}}catch(e){}})()` }} />
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@500;600&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+Kannada:wght@400;500&display=swap"
-          rel="stylesheet"
-        />
-      </head>
+    <html lang="en" className={cn(inter.variable, interTight.variable, jetbrainsMono.variable)} suppressHydrationWarning>
       <body
         className={cn('min-h-screen bg-background font-body text-foreground antialiased')}
         suppressHydrationWarning={true}
       >
+        {/* Don't render a <head> here. Netlify inserts a comment and line breaks into it, and React can't
+            match its own head elements past that text, so it would rebuild the whole page on load (#418). */}
+        {/* Before paint: flag JS (reveal animations hide content up front) and decide whether the
+            first-visit intro loader shows (not seen this session, motion allowed, not the admin), and
+            apply the theme (saved choice, else the OS setting) so there's no light/dark flash */}
+        <script dangerouslySetInnerHTML={{ __html: `(function(){var d=document.documentElement;d.classList.add('js');try{var t=localStorage.getItem('utkristi-portfolio-theme');if(t!=='light'&&t!=='dark'){t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}d.classList.add(t)}catch(e){}try{if(localStorage.getItem('utkristi-experience')==='exchange'&&location.pathname.indexOf('/admin')!==0&&location.pathname.indexOf('/login')!==0){d.dataset.experience='exchange'}}catch(e){}try{var p=location.pathname;if(!sessionStorage.getItem('utkristi-intro')&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&p.indexOf('/admin')!==0&&p.indexOf('/login')!==0){d.classList.add('intro-active')}}catch(e){}})()` }} />
         <ThemeProvider storageKey="utkristi-portfolio-theme">
         <ExperienceProvider>
           <a

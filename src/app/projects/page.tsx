@@ -4,7 +4,8 @@ import { ProjectsPageClient } from '@/components/sections/projects-page-client';
 import { getGitHubRepoStats } from '@/lib/api-stats';
 import { toProjectSummary } from '@/lib/projects';
 
-export const dynamic = 'force-dynamic';
+// Served from cache; admin saves refresh it at once, and a page built during a database blip heals in 5 minutes
+export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: 'Projects',
