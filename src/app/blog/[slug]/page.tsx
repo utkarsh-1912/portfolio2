@@ -9,6 +9,7 @@ import { ReadingProgress } from '@/components/ui/reading-progress';
 import { isAdmin } from '@/lib/auth-server';
 import { resolveImage, skipOptimization } from '@/lib/images';
 import { Markdown } from '@/components/ui/markdown';
+import { MermaidDiagram } from '@/components/ui/mermaid-diagram';
 import { TableOfContents } from '@/components/ui/table-of-contents';
 import { RevealObserver } from '@/components/ui/reveal-observer';
 import { SplitText } from '@/components/ui/split-text';
@@ -92,7 +93,7 @@ export default async function ArticlePage({ params, searchParams }: Props) {
 
             <div className="panel py-14 md:py-20"><div className="container grid max-w-6xl gap-12 lg:grid-cols-[1fr_220px]">
                 <div id="article-body" className="min-w-0 max-w-3xl">
-                    <Markdown>{post.content}</Markdown>
+                    <Markdown diagram={MermaidDiagram}>{post.content}</Markdown>
                 </div>
 
                 {/* Table of contents for longer articles */}

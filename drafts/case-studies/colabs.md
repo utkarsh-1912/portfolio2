@@ -17,16 +17,17 @@ I built Colabs for the times when this matters most: coding interviews, teaching
 
 ## Architecture
 
-```
- browser A          browser B
- CodeMirror + Yjs   CodeMirror + Yjs
-     |                  |
-     v                  v
-  server 1  <-Redis->  server 2      Express + Socket.IO
-     |                  |
-     +--------+---------+
-              v
-          Postgres                   document state + plain text
+```mermaid
+flowchart TD
+  accTitle: Colabs architecture
+  accDescr: Two browsers each connect to a different server. The servers share rooms through Redis and save documents to Postgres.
+  A["<b>Browser A</b><br/>CodeMirror + Yjs"] <--> S1
+  B["<b>Browser B</b><br/>CodeMirror + Yjs"] <--> S2
+  subgraph R["Rooms shared through Redis"]
+    S1["<b>Server 1</b><br/>Socket.IO"]
+    S2["<b>Server 2</b><br/>Socket.IO"]
+  end
+  R --> P[("<b>Postgres</b><br/>saved documents")]
 ```
 
 - **Socket.IO** carries edits, cursors, chat and call signalling over one connection.

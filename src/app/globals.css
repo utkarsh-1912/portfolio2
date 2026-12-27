@@ -462,6 +462,44 @@ html.intro-active .intro-loader {
     padding-bottom: 2.5rem;
   }
 }
+/* Mermaid diagrams (ui/mermaid-diagram.tsx), in the current theme's colours */
+.diagram {
+  --mermaid-fontFamily: var(--font-inter), sans-serif;
+  --mermaid-mainBkg: hsl(var(--card));
+  --mermaid-nodeBorder: hsl(var(--primary) / 0.55);
+  --mermaid-nodeTextColor: hsl(var(--foreground));
+  --mermaid-strokeWidth: 1.5px;
+  --mermaid-lineColor: hsl(var(--muted-foreground));
+  --mermaid-dropShadow: none;
+  --mermaid-clusterBkg: hsl(var(--primary) / 0.08);
+  --mermaid-clusterBorder: hsl(var(--primary) / 0.3);
+  --mermaid-titleColor: hsl(var(--foreground));
+  --mermaid-edgeLabelBackground: hsl(var(--background));
+  --mermaid-flowchartEdgeLabelColor: hsl(var(--foreground));
+  margin-top: 1.5rem;
+  border: 1px solid hsl(var(--border));
+  border-radius: 1rem;
+  background: hsl(var(--muted) / 0.5);
+  padding: 1.25rem 0.75rem;
+}
+.diagram:first-child {
+  margin-top: 0;
+}
+.diagram svg {
+  display: block;
+  height: auto;
+  margin-inline: auto;
+}
+/* Groups carry their own rainbow colours; these win over the attributes */
+.diagram .cluster > rect {
+  fill: var(--mermaid-clusterBkg);
+  stroke: var(--mermaid-clusterBorder);
+  rx: 14px;
+}
+.diagram .node > rect {
+  rx: 10px;
+}
+
 /* Phone navigation: a pill along the bottom, clear of the home indicator */
 .mobile-bar {
   position: fixed;

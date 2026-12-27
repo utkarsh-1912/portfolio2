@@ -1,3 +1,4 @@
+import type { ComponentType, ReactElement } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import rehypeSlug from 'rehype-slug';
@@ -7,9 +8,10 @@ import { cn } from '@/lib/utils';
 /**
  * Renders admin-authored Markdown (GitHub-flavoured: tables, task lists, strikethrough)
  * with the site's typography. Raw HTML in the source is not rendered. Headings get ids
- * (for the table of contents) and fenced code blocks get syntax highlighting.
+ * (for the table of contents) and fenced code blocks get syntax highlighting. ```mermaid blocks go
+ * to `diagram`: pages draw them on the server, the admin preview draws them in the browser.
  */
-export function Markdown({ children, className }: { children: string; className?: string }) {
+export function Markdown({ children, className, diagram: Diagram }: { children: string; className?: string; diagram?: ComponentType<{ code: string }> }) {
     return (
         <div className={cn('max-w-none text-base leading-relaxed text-foreground/85 md:text-lg', className)}>
             <ReactMarkdown
@@ -38,7 +40,11 @@ export function Markdown({ children, className }: { children: string; className?
                         <img src={typeof src === 'string' ? src : ''} alt={alt ?? ''} loading="lazy" className="mt-8 w-full rounded-2xl border border-border" />
                     ),
                     // Wide blocks scroll sideways inside their box; focusable so the keyboard can scroll them too
-                    pre: ({ children }) => <pre tabIndex={0} className="mt-6 overflow-x-auto rounded-2xl border border-border bg-muted/50 p-5 font-mono text-sm leading-relaxed max-md:p-4 max-md:text-xs [&>code]:bg-transparent [&>code]:p-0 [&>code]:text-[1em]">{children}</pre>,
+                    pre: ({ children }) => {
+                        const code = (children as ReactElement<{ className?: string; children?: unknown }> | undefined)?.props;
+                        if (Diagram && code?.className?.includes('language-mermaid')) return <Diagram code={String(code.children).trim()} />;
+                        return <pre tabIndex={0} className="mt-6 overflow-x-auto rounded-2xl border border-border bg-muted/50 p-5 font-mono text-sm leading-relaxed max-md:p-4 max-md:text-xs [&>code]:bg-transparent [&>code]:p-0 [&>code]:text-[1em]">{children}</pre>;
+                    },
                     code: ({ className, children }) =>
                         className ? (
                             <code className={className}>{children}</code>

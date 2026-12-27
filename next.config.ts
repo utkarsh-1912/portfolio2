@@ -2,6 +2,8 @@ import { withSentryConfig } from '@sentry/nextjs/config';
 import type { NextConfig } from 'next';
 
 const nextConfig: NextConfig = {
+  // Draws diagrams on the server only; loading it as a package keeps builds quick
+  serverExternalPackages: ['mermaid'],
   // Lets a production build run beside `npm run dev` without sharing its .next folder
   distDir: process.env.NEXT_DIST_DIR || '.next',
   // This project's own folder is the root (a package-lock.json higher up confused detection)

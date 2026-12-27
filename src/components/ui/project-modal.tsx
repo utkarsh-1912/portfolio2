@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { X, ArrowUpRight, ArrowLeft, ArrowRight, Star, GitFork } from 'lucide-react';
+import { X, ArrowUpRight, ArrowLeft, ArrowRight, Star, GitFork, Info } from 'lucide-react';
 import Link from 'next/link';
 import { hasLink, projectSlides } from '@/lib/images';
 import { symbol } from '@/lib/fix';
@@ -132,6 +132,18 @@ export function ProjectModal({ project, onClose, projects, onSelect }: ProjectMo
                     ) : (
                         <ProjectPlaceholder title={project.title} tags={project.tags} />
                     )}
+                    {/* On the image, in the corner that captions, dots and the counter leave free */}
+                    {project.slug && (
+                        <Link
+                            href={`/projects/${project.slug}`} data-track="case_study_open"
+                            onClick={onClose}
+                            aria-label={`Read the ${project.title} case study`}
+                            title="Read case study"
+                            className="absolute left-4 top-4 z-10 flex h-11 w-11 items-center justify-center rounded-full border border-white/40 bg-black/30 text-white backdrop-blur-md transition-colors hover:bg-black/70"
+                        >
+                            <Info className="h-5 w-5 drop-shadow" aria-hidden="true" />
+                        </Link>
+                    )}
                 </div>
 
                 {/* Details. On phones this box dissolves, so its toolbar can sit above the image and stick there */}
@@ -197,17 +209,8 @@ export function ProjectModal({ project, onClose, projects, onSelect }: ProjectMo
                         )}
                     </div>
 
-                    {(project.slug || hasLink(project.liveUrl) || hasLink(project.githubUrl)) && (
+                    {(hasLink(project.liveUrl) || hasLink(project.githubUrl)) && (
                         <div className="flex shrink-0 flex-wrap gap-3 border-t border-border px-6 py-5 max-md:sticky max-md:bottom-0 max-md:z-10 max-md:gap-2 max-md:bg-card max-md:px-5 max-md:pb-[max(0.75rem,env(safe-area-inset-bottom))] max-md:pt-3 max-md:[&>*]:h-12 max-md:[&>*]:flex-1 max-md:[&>*]:justify-center max-md:[&>*]:whitespace-nowrap max-md:[&>*]:px-3 md:px-8">
-                            {project.slug && (
-                                <Link
-                                    href={`/projects/${project.slug}`} data-track="case_study_open"
-                                    onClick={onClose}
-                                    className="inline-flex h-11 items-center gap-1.5 rounded-full bg-primary px-6 text-sm font-medium text-primary-foreground"
-                                >
-                                    Read case study <ArrowRight className="h-4 w-4" />
-                                </Link>
-                            )}
                             {hasLink(project.liveUrl) && (
                                 <a
                                     href={project.liveUrl}

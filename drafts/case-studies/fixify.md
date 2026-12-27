@@ -20,18 +20,19 @@ I built the tools around those questions, on a small shared set of FIX functions
 
 ## Architecture
 
-```
- log file or paste
-        |
-        v
-  shared FIX functions  (delimiters, timestamps, BodyLength, CheckSum)
-        |
-        +--> order correlation   union-find over order IDs
-        +--> latency analysis    Web Worker, falls back to the main thread
-        +--> log sanitizer       chunks of 2,000 lines
-        |
-        v
-  results in the browser
+```mermaid
+flowchart TD
+  accTitle: FIXify architecture
+  accDescr: A log file or pasted text goes through shared FIX functions, then order correlation, latency analysis and the log sanitizer, with results shown in the browser.
+  A["<b>Log file or paste</b>"] --> B["<b>Shared FIX code</b><br/>delimiters, times,<br/>checksums"]
+  B --> T
+  subgraph T["Tools, in the browser"]
+    C["<b>Order correlation</b><br/>union-find over IDs"]
+    D["<b>Latency analysis</b><br/>in a Web Worker"]
+    E["<b>Log sanitizer</b><br/>2,000 lines a chunk"]
+    C ~~~ D ~~~ E
+  end
+  T --> F["<b>Results</b>"]
 ```
 
 - **Next.js and React**, with the log tools running in the browser.

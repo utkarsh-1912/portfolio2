@@ -18,16 +18,14 @@ Small local models still make mistakes, so there are checks around them:
 
 ## Architecture
 
-```
- Electron + React desktop app
-        |  HTTP on this computer only
-        v
- Python backend (FastAPI)
-        |
-        +--> calculation engine   groundhog, NumPy, SciPy
-        |          ^
-        |          | validated tool calls
-        +--> GeoAI                local model through llama.cpp
+```mermaid
+flowchart TD
+  accTitle: GeoCore architecture
+  accDescr: The desktop app talks to a Python backend on the same computer. GeoAI, a local model, sends checked tool calls to the calculation engine, which does all the arithmetic.
+  U["<b>Desktop app</b><br/>Electron + React"] -->|"HTTP, this computer only"| B["<b>Python backend</b><br/>FastAPI"]
+  B --> G["<b>GeoAI</b><br/>local llama.cpp model"]
+  B --> E["<b>Calculations</b><br/>groundhog, NumPy"]
+  G -->|"checked tool calls"| E
 ```
 
 - **Offline by design.** The model file, project data and calculations stay on the user's computer.

@@ -8,6 +8,7 @@ import { isAdmin } from '@/lib/auth-server';
 import { hasLink, projectSlides } from '@/lib/images';
 import { ProjectCarousel } from '@/components/ui/project-carousel';
 import { Markdown } from '@/components/ui/markdown';
+import { MermaidDiagram } from '@/components/ui/mermaid-diagram';
 import { RevealObserver } from '@/components/ui/reveal-observer';
 import { SplitText } from '@/components/ui/split-text';
 import { ProjectPlaceholder } from '@/components/sections/project-placeholder';
@@ -157,7 +158,7 @@ export default async function ProjectPage({ params, searchParams }: Props) {
                                     <p className="eyebrow"><span className="text-primary">({String(i + 1).padStart(2, '0')})</span> {label}</p>
                                 </div>
                                 <div data-reveal="up" className="min-w-0 lg:col-span-8">
-                                    <Markdown>{project[key] as string}</Markdown>
+                                    <Markdown diagram={MermaidDiagram}>{project[key] as string}</Markdown>
                                 </div>
                             </div></section>
                         ))}

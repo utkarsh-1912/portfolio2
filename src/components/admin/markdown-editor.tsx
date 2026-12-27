@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Textarea } from '@/components/ui/textarea';
 import { Markdown } from '@/components/ui/markdown';
+import { MermaidPreview } from '@/components/admin/mermaid-preview';
 import { cn } from '@/lib/utils';
 
 const PREFIX = 'utkristi-draft:';
@@ -100,7 +101,7 @@ export function MarkdownEditor({
                     style={{ minHeight }}
                     className={cn('w-full overflow-auto rounded-xl border border-dashed border-border bg-background/50 p-4', tab === 'write' && 'hidden')}
                 >
-                    {value.trim() ? <Markdown className="text-sm md:text-base">{value}</Markdown> : <p className="text-sm text-muted-foreground">Preview appears here.</p>}
+                    {value.trim() ? <Markdown diagram={MermaidPreview} className="text-sm md:text-base">{value}</Markdown> : <p className="text-sm text-muted-foreground">Preview appears here.</p>}
                 </div>
             </div>
             <p className="text-xs text-muted-foreground">{words} words · Markdown supported · drafts autosave in this browser</p>

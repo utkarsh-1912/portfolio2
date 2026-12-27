@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { getPage } from '@/db/queries';
 import { isAdmin } from '@/lib/auth-server';
 import { Markdown } from '@/components/ui/markdown';
+import { MermaidDiagram } from '@/components/ui/mermaid-diagram';
 import { SectionHeading } from '@/components/ui/section-heading';
 import { RevealObserver } from '@/components/ui/reveal-observer';
 
@@ -38,7 +39,7 @@ export async function MarkdownPage({ slug, preview }: { slug: string; preview?: 
           <div className="panel py-14 md:py-20"><div className="container max-w-4xl">
             {page.content ? (
                 <div data-reveal="up">
-                    <Markdown>{page.content}</Markdown>
+                    <Markdown diagram={MermaidDiagram}>{page.content}</Markdown>
                 </div>
             ) : (
                 <p className="text-muted-foreground">Nothing here yet.</p>

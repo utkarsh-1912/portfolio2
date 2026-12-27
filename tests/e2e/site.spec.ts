@@ -127,7 +127,7 @@ test.describe('projects', () => {
         await expect(page.locator('h1')).toBeVisible();
         // A wide diagram scrolls in its own box and doesn't push the text off a phone screen
         const width = page.viewportSize()!.width;
-        const edges = await page.locator('article section :is(p, li, pre)').evaluateAll((els) => els.map((el) => el.getBoundingClientRect().right));
+        const edges = await page.locator('article section :is(p, li, pre, figure)').evaluateAll((els) => els.map((el) => el.getBoundingClientRect().right));
         expect(edges.length).toBeGreaterThan(0);
         expect(Math.max(...edges)).toBeLessThanOrEqual(width);
     });
