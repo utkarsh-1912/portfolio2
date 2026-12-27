@@ -78,7 +78,7 @@ export function SiteFooter({ extraLinks = [] }: { extraLinks?: { name: string; h
       </div>
 
       {/* The space at the side (below, on phones) keeps this row clear of the floating buttons or bar */}
-      <div className="container mt-6 flex flex-col items-start justify-between gap-4 border-t border-border py-6 font-mono max-md:flex-row max-md:items-center max-md:pb-24 md:pr-20 text-[11px] uppercase tracking-widest text-muted-foreground sm:flex-row sm:items-center">
+      <div className="container mt-6 flex flex-col items-start justify-between gap-4 border-t border-border py-6 font-mono max-md:flex-row max-md:items-center md:pr-20 text-[11px] uppercase tracking-widest text-muted-foreground sm:flex-row sm:items-center">
         <span>© {new Date().getFullYear()} Utkarsh Gupta</span>
         <span className="hidden md:inline">Built with Next.js · Press Ctrl + ` for the terminal</span>
         <button

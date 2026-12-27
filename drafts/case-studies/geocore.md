@@ -1,0 +1,45 @@
+# GeoCore
+
+## Problem
+
+Geotechnical engineers need calculations they can check: which method was used, with which inputs and units. A chatbot is the opposite. It can produce a confident number with no way to trace it, and in foundation design a wrong number matters.
+
+I studied civil engineering and work in software, and wanted the convenience of an assistant without giving up that traceability.
+
+**[YOU: confirm this is how you'd put it, or say what really prompted it.]**
+
+## Approach
+
+One rule shaped the design: **the model never does the arithmetic.** It works out what is being asked and picks a tool. Tested engineering code does the calculation.
+
+Small local models still make mistakes, so there are checks around them:
+
+- **Few tools at a time.** The full list doesn't fit in a small model's context, so the most relevant tools are found by search (BM25) for each question.
+- **No invented inputs.** Before a tool runs, every number the model passes is compared with what the user or project supplied. If one came from nowhere, the calculation doesn't run and the assistant asks for the value.
+- **Checked explanations.** When the model writes out an equation, GeoCore evaluates it against the documented one at several random points. A rearranged equation passes and a wrong one is flagged.
+
+## Architecture
+
+```
+ Electron + React desktop app
+        |  HTTP on this computer only
+        v
+ Python backend (FastAPI)
+        |
+        +--> calculation engine   groundhog, NumPy, SciPy
+        |          ^
+        |          | validated tool calls
+        +--> GeoAI                local model through llama.cpp
+```
+
+- **Offline by design.** The model file, project data and calculations stay on the user's computer.
+- **Built on groundhog**, an open-source geotechnical library. GeoCore adds the desktop app, project workflow, GeoAI and its own Indian Standard calculations with clause references.
+- **The model can be swapped.** A rule-based provider stands in for it in tests and as a fallback.
+
+## Results
+
+- Covers all 221 documented groundhog functions, with 206 available as calculators in the app and 165 offered to the assistant.
+- More than 800 automated tests in the Python backend.
+- An evaluation suite scores the assistant on choosing tools, reading inputs and asking when something is missing.
+- Installers for Windows, macOS and Linux.
+- **[YOU: evaluation scores for the model you ship, and downloads or users.]**
