@@ -67,7 +67,7 @@ function useRecorder(enabled: boolean) {
 
 /**
  * One quiet line in the corner showing the latest message in plain English. Opens into the
- * session log, where every message can be read raw or field by field. Phones open the log from the menu.
+ * session log, where every message can be read raw or field by field. Phones open the log from the home page footer.
  */
 export function SessionTape() {
     const pathname = usePathname();

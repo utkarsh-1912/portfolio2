@@ -100,7 +100,7 @@ export default async function RootLayout({
             Skip to content
           </a>
           <div className="relative flex min-h-dvh flex-col">
-            <SiteHeader />
+            <SiteHeader resumeUrl={hero?.resumeUrl} />
             <main id="main" className="flex-1"><PageShell>{children}</PageShell></main>
             <SiteFooter extraLinks={pageLinks} />
             <TerminalUI data={terminalData} />

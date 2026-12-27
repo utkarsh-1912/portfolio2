@@ -8,8 +8,8 @@ import type { MenuItem } from './mobile-menu';
 
 const ICONS: Record<string, typeof Layers> = { Work: Layers, Experience: Briefcase, About: UserRound, Writing: PenLine, Contact: Mail };
 
-/** Phone navigation within reach of the thumb. It steps aside while something is being typed. */
-export function MobileBar({ items }: { items: MenuItem[] }) {
+/** Phone navigation within reach of the thumb. It leaves and returns with the header, and steps aside while something is being typed. */
+export function MobileBar({ items, hidden }: { items: MenuItem[]; hidden: boolean }) {
     const [typing, setTyping] = useState(false);
     useEffect(() => {
         const update = () => setTyping(!!document.activeElement?.matches('input, textarea, select'));
@@ -24,7 +24,7 @@ export function MobileBar({ items }: { items: MenuItem[] }) {
     }, []);
 
     return (
-        <nav aria-label="Sections" className={cn('mobile-bar md:hidden', typing && 'invisible translate-y-[150%]')}>
+        <nav aria-label="Sections" className={cn('mobile-bar md:hidden', (hidden || typing) && 'invisible translate-y-[150%]')}>
             <ul className="grid grid-cols-5">
                 {items.map(({ name, href, active }) => {
                     const Icon = ICONS[name] ?? Layers;

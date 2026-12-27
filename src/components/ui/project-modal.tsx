@@ -6,6 +6,7 @@ import { X, ArrowUpRight, ArrowLeft, ArrowRight, Star, GitFork } from 'lucide-re
 import Link from 'next/link';
 import { hasLink, projectSlides } from '@/lib/images';
 import { symbol } from '@/lib/fix';
+import { cn } from '@/lib/utils';
 import { record } from '@/lib/session-log';
 import { ProjectCarousel } from '@/components/ui/project-carousel';
 import { ProjectPlaceholder } from '@/components/sections/project-placeholder';
@@ -31,16 +32,37 @@ interface ProjectModalProps {
     onSelect?: (project: ProjectModalData) => void;
 }
 
+/**
+ * Project details over the page. Larger screens get a two-column window; phones get a full
+ * screen that scrolls as one page, with the controls and links pinned to its edges.
+ */
 export function ProjectModal({ project, onClose, projects, onSelect }: ProjectModalProps) {
     const overlayRef = useRef<HTMLDivElement>(null);
     const closeRef = useRef<HTMLButtonElement>(null);
     const bodyRef = useRef<HTMLDivElement>(null);
+    const dialogRef = useRef<HTMLDivElement>(null);
 
     const index = project && projects ? projects.findIndex((p) => p.id === project.id) : -1;
     const canNavigate = !!onSelect && !!projects && projects.length > 1 && index >= 0;
     const go = (dir: 1 | -1) => {
         if (!canNavigate) return;
         onSelect!(projects![(index + dir + projects!.length) % projects!.length]);
+    };
+
+    // On phones the popup fills the screen, so the Back button should close it rather than leave the
+    // page: opening adds a history entry, and closing goes back over it.
+    const onCloseRef = useRef(onClose);
+    useEffect(() => { onCloseRef.current = onClose; });
+    useEffect(() => {
+        if (!project || !window.matchMedia('(max-width: 767px)').matches) return;
+        if (!window.history.state?.projectPopup) window.history.pushState({ ...window.history.state, projectPopup: true }, '');
+        const onBack = () => onCloseRef.current();
+        window.addEventListener('popstate', onBack);
+        return () => window.removeEventListener('popstate', onBack);
+    }, [!!project]); // eslint-disable-line react-hooks/exhaustive-deps
+    const close = () => {
+        if (window.history.state?.projectPopup) window.history.back();
+        else onClose();
     };
 
     // Lock page scroll and move focus into the dialog while open
@@ -66,7 +88,7 @@ export function ProjectModal({ project, onClose, projects, onSelect }: ProjectMo
     useEffect(() => {
         if (!project) return;
         const handler = (e: KeyboardEvent) => {
-            if (e.key === 'Escape') onClose();
+            if (e.key === 'Escape') close();
             if (e.key === 'ArrowRight') go(1);
             if (e.key === 'ArrowLeft') go(-1);
         };
@@ -82,6 +104,7 @@ export function ProjectModal({ project, onClose, projects, onSelect }: ProjectMo
     // Start each project's details at the top
     useEffect(() => {
         bodyRef.current?.scrollTo({ top: 0 });
+        dialogRef.current?.scrollTo({ top: 0, behavior: 'instant' });
     }, [project?.id]);
 
     if (!project) return null;
@@ -92,14 +115,15 @@ export function ProjectModal({ project, onClose, projects, onSelect }: ProjectMo
     return (
         createPortal(<div
             ref={overlayRef}
-            className="fixed inset-0 z-[200] flex items-end justify-center bg-background/85 animate-in fade-in duration-300 sm:items-center sm:p-6"
-            onClick={(e) => { if (e.target === overlayRef.current) onClose(); }}
+            className="fixed inset-0 z-[200] flex items-end justify-center bg-background/85 animate-in fade-in duration-300 md:items-center md:p-6"
+            onClick={(e) => { if (e.target === overlayRef.current) close(); }}
         >
             <div
+                ref={dialogRef}
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="project-modal-title"
-                className="relative flex h-[min(760px,92svh)] w-full max-w-5xl flex-col overflow-hidden rounded-t-3xl border border-border bg-card shadow-2xl animate-in slide-in-from-bottom-6 duration-500 sm:rounded-3xl md:grid md:h-[min(640px,88svh)] md:grid-cols-[1.15fr_1fr] md:grid-rows-1"
+                className="relative flex w-full max-w-5xl flex-col bg-card shadow-2xl animate-in slide-in-from-bottom-6 duration-500 max-md:h-[100dvh] max-md:overflow-y-auto max-md:overscroll-contain md:grid md:overflow-hidden md:rounded-3xl md:border md:border-border md:h-[min(640px,88svh)] md:grid-cols-[1.15fr_1fr] md:grid-rows-1"
             >
                 {/* Visual */}
                 <div key={project.id} data-popup-cover className="relative aspect-[16/10] w-full shrink-0 overflow-hidden bg-muted animate-in fade-in duration-500 md:aspect-auto md:h-full md:min-h-0">
@@ -110,42 +134,42 @@ export function ProjectModal({ project, onClose, projects, onSelect }: ProjectMo
                     )}
                 </div>
 
-                {/* Details */}
-                <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
-                    <div className="flex shrink-0 items-center justify-between gap-4 border-b border-border px-6 py-4 sm:px-8">
+                {/* Details. On phones this box dissolves, so its toolbar can sit above the image and stick there */}
+                <div className="max-md:contents md:flex md:min-h-0 md:flex-1 md:flex-col md:overflow-hidden">
+                    <div className="flex shrink-0 items-center justify-between gap-4 border-b border-border px-6 py-4 max-md:sticky max-md:top-0 max-md:z-10 max-md:-order-1 max-md:bg-card max-md:pb-2 max-md:pl-5 max-md:pr-3 max-md:pt-[max(0.5rem,env(safe-area-inset-top))] md:px-8">
                         <span className="font-mono text-xs tabular-nums text-muted-foreground">
                             {canNavigate ? `${String(index + 1).padStart(2, '0')} / ${String(projects!.length).padStart(2, '0')}` : 'Project'}
                         </span>
                         <div className="flex items-center gap-1">
                             {canNavigate && (
                                 <>
-                                    <button onClick={() => go(-1)} aria-label="Previous project" className="flex h-9 w-9 items-center justify-center rounded-full transition-colors hover:bg-muted">
+                                    <button onClick={() => go(-1)} aria-label="Previous project" className="flex h-9 w-9 max-md:h-11 max-md:w-11 items-center justify-center rounded-full transition-colors hover:bg-muted">
                                         <ArrowLeft className="h-4 w-4" />
                                     </button>
-                                    <button onClick={() => go(1)} aria-label="Next project" className="flex h-9 w-9 items-center justify-center rounded-full transition-colors hover:bg-muted">
+                                    <button onClick={() => go(1)} aria-label="Next project" className="flex h-9 w-9 max-md:h-11 max-md:w-11 items-center justify-center rounded-full transition-colors hover:bg-muted">
                                         <ArrowRight className="h-4 w-4" />
                                     </button>
                                 </>
                             )}
                             <button
                                 ref={closeRef}
-                                onClick={onClose}
+                                onClick={close}
                                 aria-label="Close"
-                                className="ml-1 flex h-9 w-9 items-center justify-center rounded-full bg-muted transition-colors hover:bg-foreground hover:text-background"
+                                className="ml-1 flex h-9 w-9 max-md:h-11 max-md:w-11 items-center justify-center rounded-full bg-muted transition-colors hover:bg-foreground hover:text-background"
                             >
                                 <X className="h-4 w-4" />
                             </button>
                         </div>
                     </div>
 
-                    <div ref={bodyRef} key={project.id} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 py-8 animate-in fade-in slide-in-from-bottom-2 duration-500 sm:px-8">
+                    <div ref={bodyRef} key={project.id} className="px-6 py-8 animate-in fade-in slide-in-from-bottom-2 duration-500 max-md:grow max-md:shrink-0 max-md:px-5 max-md:py-6 md:min-h-0 md:flex-1 md:overflow-y-auto md:overscroll-contain md:px-8">
                         <h2 id="project-modal-title" className="font-headline text-3xl font-semibold tracking-tight sm:text-4xl">
                             {project.title}
                         </h2>
-                        <p className="mt-5 text-base leading-relaxed text-muted-foreground">{project.description}</p>
+                        <p className="mt-5 text-base max-md:mt-3 leading-relaxed text-muted-foreground">{project.description}</p>
 
                         {stats && (
-                            <dl className="mt-8 grid grid-cols-3 gap-px overflow-hidden rounded-2xl border border-border bg-border text-center">
+                            <dl className={cn('mt-8 grid grid-cols-3 gap-px overflow-hidden rounded-2xl border border-border bg-border text-center', !stats.stargazers_count && !stats.forks_count && 'max-md:hidden')}>
                                 <div className="bg-card p-3">
                                     <dt className="eyebrow flex items-center justify-center gap-1"><Star className="h-3 w-3" /> Stars</dt>
                                     <dd className="mt-1 font-headline text-xl font-semibold tabular-nums">{stats.stargazers_count}</dd>
@@ -156,7 +180,7 @@ export function ProjectModal({ project, onClose, projects, onSelect }: ProjectMo
                                 </div>
                                 <div className="bg-card p-3">
                                     <dt className="eyebrow">Language</dt>
-                                    <dd className="mt-1 truncate font-headline text-xl font-semibold">{stats.language || '—'}</dd>
+                                    <dd className="mt-1 truncate font-headline text-xl font-semibold max-md:text-base max-md:leading-7">{stats.language || '—'}</dd>
                                 </div>
                             </dl>
                         )}
@@ -174,7 +198,7 @@ export function ProjectModal({ project, onClose, projects, onSelect }: ProjectMo
                     </div>
 
                     {(project.slug || hasLink(project.liveUrl) || hasLink(project.githubUrl)) && (
-                        <div className="flex shrink-0 flex-wrap gap-3 border-t border-border px-6 py-5 sm:px-8">
+                        <div className="flex shrink-0 flex-wrap gap-3 border-t border-border px-6 py-5 max-md:sticky max-md:bottom-0 max-md:z-10 max-md:gap-2 max-md:bg-card max-md:px-5 max-md:pb-[max(0.75rem,env(safe-area-inset-bottom))] max-md:pt-3 max-md:[&>*]:h-12 max-md:[&>*]:flex-1 max-md:[&>*]:justify-center max-md:[&>*]:whitespace-nowrap max-md:[&>*]:px-3 md:px-8">
                             {project.slug && (
                                 <Link
                                     href={`/projects/${project.slug}`} data-track="case_study_open"

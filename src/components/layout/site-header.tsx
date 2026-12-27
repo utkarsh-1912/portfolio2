@@ -23,7 +23,7 @@ const navItems = [
 
 const sectionIds = ['hero', 'projects', 'education', 'about', 'blog', 'contact'];
 
-export function SiteHeader() {
+export function SiteHeader({ resumeUrl }: { resumeUrl?: string | null }) {
   const activeId = useScrollSpy(sectionIds, { rootMargin: '0% 0% -50% 0%' });
   const [isSheetOpen, setIsSheetOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -35,7 +35,7 @@ export function SiteHeader() {
     const handleScroll = () => {
       const y = window.scrollY;
       setScrolled(y > 10);
-      // Tuck the header away while scrolling down, bring it back on any upward scroll
+      // Tuck the header and the phone bar away while scrolling down, bring it back on any upward scroll
       setHidden(y > 200 && y > lastY);
       lastY = y;
     };
@@ -107,12 +107,13 @@ export function SiteHeader() {
             open={isSheetOpen}
             onOpenChange={setIsSheetOpen}
             items={phoneItems}
+            resumeUrl={resumeUrl}
           />
         </div>
       </div>
     </header>
     {/* Outside the header, whose transform would trap a fixed element */}
-    <MobileBar items={phoneItems} />
+    <MobileBar items={phoneItems} hidden={hidden} />
     </>
   );
 }

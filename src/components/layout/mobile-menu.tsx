@@ -4,10 +4,9 @@ import { useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import * as Dialog from '@radix-ui/react-dialog';
-import { ArrowUpRight, ScrollText, Search, SquareTerminal } from 'lucide-react';
+import { ArrowUpRight, FileText, Search, SquareTerminal } from 'lucide-react';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { OPEN_PALETTE_EVENT } from '@/components/ui/command-palette';
-import { OPEN_SESSION_EVENT } from '@/lib/session-log';
 import { LogoMark } from '@/components/ui/logo-mark';
 import { cn } from '@/lib/utils';
 
@@ -16,7 +15,7 @@ export type MenuItem = { name: string; href: string; active: boolean };
 const order = (i: number) => ({ '--i': i }) as React.CSSProperties;
 
 /** Full-screen phone menu. It opens as a circle from the menu button while the links rise in one by one. */
-export function MobileMenu({ items, open, onOpenChange }: { items: MenuItem[]; open: boolean; onOpenChange: (open: boolean) => void }) {
+export function MobileMenu({ items, resumeUrl, open, onOpenChange }: { items: MenuItem[]; resumeUrl?: string | null; open: boolean; onOpenChange: (open: boolean) => void }) {
     // What closed the menu. A link must not hand focus back to the button: that stops the scroll to its section
     const next = useRef<string | null>(null);
     const follow = (to: string) => { next.current = to; onOpenChange(false); };
@@ -49,7 +48,7 @@ export function MobileMenu({ items, open, onOpenChange }: { items: MenuItem[]; o
                             window.history.pushState(null, '', to);
                             document.getElementById(to.slice(2))?.scrollIntoView();
                         }
-                        const event = { search: OPEN_PALETTE_EVENT, terminal: 'utkristi:terminal', session: OPEN_SESSION_EVENT }[to];
+                        const event = { search: OPEN_PALETTE_EVENT, terminal: 'utkristi:terminal' }[to];
                         if (event) window.dispatchEvent(new Event(event));
                     }}
                     className="menu-sheet band fixed inset-0 z-[120] flex flex-col overflow-y-auto overscroll-contain outline-none"
@@ -89,12 +88,14 @@ export function MobileMenu({ items, open, onOpenChange }: { items: MenuItem[]; o
                     </nav>
 
                     <div className="menu-line grid shrink-0 grid-cols-2 gap-2 px-[1.375rem] pb-2" style={order(items.length)}>
-                        <button type="button" onClick={() => follow('terminal')} className="flex h-12 items-center gap-3 rounded-full bg-muted px-5 text-base">
+                        <button type="button" onClick={() => follow('terminal')} className={cn('flex h-12 items-center gap-3 rounded-full bg-muted px-5 text-base', !resumeUrl && 'col-span-2')}>
                             <SquareTerminal className="h-4 w-4 text-primary" aria-hidden="true" /> Terminal
                         </button>
-                        <button type="button" onClick={() => follow('session')} className="flex h-12 items-center gap-3 rounded-full bg-muted px-5 text-base">
-                            <ScrollText className="h-4 w-4 text-primary" aria-hidden="true" /> Session log
-                        </button>
+                        {resumeUrl && (
+                            <a href={resumeUrl} target="_blank" rel="noopener noreferrer" data-track="resume_open" data-track-label="menu" onClick={() => onOpenChange(false)} className="flex h-12 items-center gap-3 rounded-full bg-muted px-5 text-base">
+                                <FileText className="h-4 w-4 text-primary" aria-hidden="true" /> Resume
+                            </a>
+                        )}
                     </div>
                     <div className="menu-line flex shrink-0 items-center gap-2 px-[1.375rem] pb-5" style={order(items.length + 1)}>
                         <button

@@ -90,6 +90,34 @@ test.describe('projects', () => {
         await expect(dialog).toBeHidden();
     });
 
+    test('phone popup fills the screen, scrolls as one page and closes with Back', async ({ page, isMobile }) => {
+        test.skip(!isMobile, 'larger screens show a window');
+        await page.goto('/projects');
+        const dialog = page.getByRole('dialog');
+        const open = page.getByRole('button', { name: /^Open details for/ }).first();
+        await open.click();
+        await expect(dialog).toBeVisible();
+        const viewport = page.viewportSize()!;
+        await expect(async () => {
+            const box = (await dialog.boundingBox())!;
+            expect(Math.round(box.y)).toBe(0);
+            expect(Math.round(box.height)).toBe(viewport.height);
+        }).toPass();
+        await dialog.evaluate((el) => el.scrollTo(0, el.scrollHeight));
+        await expect(dialog.getByRole('button', { name: 'Close' })).toBeInViewport();
+        await page.goBack();
+        await expect(dialog).toBeHidden();
+        await expect(page).toHaveURL(/\/projects$/);
+        // The Close button leaves no extra history entry behind
+        const entries = await page.evaluate(() => history.length);
+        await open.click();
+        await dialog.getByRole('button', { name: 'Close' }).click();
+        await expect(dialog).toBeHidden();
+        await open.click();
+        await expect(dialog).toBeVisible();
+        expect(await page.evaluate(() => history.length)).toBeLessThanOrEqual(entries);
+    });
+
     test('case study link appears only for projects that have one', async ({ page }) => {
         await page.goto('/projects');
         const caseLinks = page.getByRole('link', { name: /^case study$/i });
@@ -114,12 +142,12 @@ test.describe('projects', () => {
 
 test.describe('FIX session', () => {
     test('logs the visit as well-formed FIX messages', async ({ page, isMobile }) => {
-        await page.goto('/projects');
+        // Phones have no floating button; the home page footer opens the log
+        await page.goto(isMobile ? '/' : '/projects');
         await page.getByRole('button', { name: /^Open details for/ }).first().click();
         await page.keyboard.press('Escape');
         if (isMobile) {
-            await page.getByRole('button', { name: 'Open menu' }).click();
-            await page.getByRole('dialog', { name: 'Menu' }).getByRole('button', { name: 'Session log' }).click();
+            await page.getByRole('button', { name: 'Read your session log' }).click();
         } else {
             await page.getByRole('button', { name: /open the session log/i }).click();
         }
@@ -192,12 +220,13 @@ test.describe('search and menu', () => {
             if (!(await menu.isVisible())) await page.getByRole('button', { name: 'Open menu' }).click();
             await expect(menu).toBeVisible({ timeout: 1000 });
         }).toPass({ timeout: 30_000 });
+        await expect(menu.getByRole('link', { name: 'Resume' })).toHaveAttribute('href', /^https:/);
         await menu.getByRole('link', { name: 'About' }).click();
         await expect(menu).toBeHidden();
         await expect(page.locator('#about')).toBeInViewport();
     });
 
-    test('phone bar reaches every section and hides while typing', async ({ page, isMobile }) => {
+    test('phone bar reaches every section, hides with the header and while typing', async ({ page, isMobile }) => {
         test.skip(!isMobile, 'the bar is phone-only');
         await page.goto('/');
         const bar = page.getByRole('navigation', { name: 'Sections' });
@@ -210,10 +239,18 @@ test.describe('search and menu', () => {
         for (const link of await bar.getByRole('link').all()) expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44);
         await bar.getByRole('link', { name: 'Experience' }).click();
         await expect(page.locator('#education')).toBeInViewport();
+        // Scrolling down puts it away; any scroll up brings it back
+        const scrollBy = (y: number) => page.evaluate((top) => window.scrollBy({ top, behavior: 'instant' }), y);
         await expect(async () => {
-            await page.locator('#contact textarea').focus();
+            await scrollBy(60);
             await expect(bar).toBeHidden({ timeout: 1000 });
+            await scrollBy(-40);
+            await expect(bar).toBeVisible({ timeout: 1000 });
         }).toPass({ timeout: 30_000 });
+        // While typing it stays away, even on a scroll up
+        await page.locator('#contact textarea').focus();
+        await scrollBy(-40);
+        await expect(bar).toBeHidden();
     });
 
     test('phone terminal opens from the menu', async ({ page, isMobile }) => {
