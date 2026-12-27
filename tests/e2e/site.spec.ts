@@ -125,6 +125,11 @@ test.describe('projects', () => {
         await caseLinks.first().click();
         await expect(page).toHaveURL(/\/projects\/[a-z0-9-]+$/);
         await expect(page.locator('h1')).toBeVisible();
+        // A wide diagram scrolls in its own box and doesn't push the text off a phone screen
+        const width = page.viewportSize()!.width;
+        const edges = await page.locator('article section :is(p, li, pre)').evaluateAll((els) => els.map((el) => el.getBoundingClientRect().right));
+        expect(edges.length).toBeGreaterThan(0);
+        expect(Math.max(...edges)).toBeLessThanOrEqual(width);
     });
 
     test('projects without a case study have no page', async ({ page }) => {

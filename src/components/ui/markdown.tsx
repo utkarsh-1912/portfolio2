@@ -37,7 +37,8 @@ export function Markdown({ children, className }: { children: string; className?
                         // eslint-disable-next-line @next/next/no-img-element
                         <img src={typeof src === 'string' ? src : ''} alt={alt ?? ''} loading="lazy" className="mt-8 w-full rounded-2xl border border-border" />
                     ),
-                    pre: ({ children }) => <pre className="mt-6 overflow-x-auto rounded-2xl border border-border bg-muted/50 p-5 font-mono text-sm leading-relaxed">{children}</pre>,
+                    // Wide blocks scroll sideways inside their box; focusable so the keyboard can scroll them too
+                    pre: ({ children }) => <pre tabIndex={0} className="mt-6 overflow-x-auto rounded-2xl border border-border bg-muted/50 p-5 font-mono text-sm leading-relaxed max-md:p-4 max-md:text-xs [&>code]:bg-transparent [&>code]:p-0 [&>code]:text-[1em]">{children}</pre>,
                     code: ({ className, children }) =>
                         className ? (
                             <code className={className}>{children}</code>

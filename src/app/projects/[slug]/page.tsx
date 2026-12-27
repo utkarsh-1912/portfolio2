@@ -156,7 +156,7 @@ export default async function ProjectPage({ params, searchParams }: Props) {
                                 <div className="lg:col-span-4">
                                     <p className="eyebrow"><span className="text-primary">({String(i + 1).padStart(2, '0')})</span> {label}</p>
                                 </div>
-                                <div data-reveal="up" className="lg:col-span-8">
+                                <div data-reveal="up" className="min-w-0 lg:col-span-8">
                                     <Markdown>{project[key] as string}</Markdown>
                                 </div>
                             </div></section>
