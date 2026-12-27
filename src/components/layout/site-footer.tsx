@@ -31,8 +31,8 @@ export function SiteFooter({ extraLinks = [] }: { extraLinks?: { name: string; h
   return (
     <footer className="p-1.5 pt-0">
      <div className="panel band">
-      <div className="container grid gap-12 py-14 md:grid-cols-12">
-        <div className="md:col-span-6">
+      <div className="container grid gap-12 py-14 max-md:grid-cols-2 max-md:gap-6 max-md:py-10 md:grid-cols-12">
+        <div className="max-md:col-span-2 md:col-span-6">
           {/* The home page already ends with the contact section */}
           <div className="font-headline text-3xl font-semibold tracking-tight md:text-4xl">
             {pathname === '/' ? <SessionSummary /> : (
@@ -48,10 +48,10 @@ export function SiteFooter({ extraLinks = [] }: { extraLinks?: { name: string; h
 
         <nav className="md:col-span-3" aria-label="Footer">
           <p className="eyebrow">Index</p>
-          <ul className="mt-4 space-y-2">
+          <ul className="mt-4 space-y-2 max-md:mt-1 max-md:space-y-0">
             {[...NAV, ...extraLinks].map((item) => (
               <li key={item.name}>
-                <Link href={item.href} className="link-draw text-foreground/80 transition-colors hover:text-foreground">
+                <Link href={item.href} className="link-draw text-foreground/80 max-md:inline-flex max-md:min-h-11 max-md:min-w-11 max-md:items-center transition-colors hover:text-foreground">
                   {item.name}
                 </Link>
               </li>
@@ -61,10 +61,10 @@ export function SiteFooter({ extraLinks = [] }: { extraLinks?: { name: string; h
 
         <div className="md:col-span-3">
           <p className="eyebrow">Social</p>
-          <ul className="mt-4 space-y-2">
+          <ul className="mt-4 space-y-2 max-md:mt-1 max-md:space-y-0">
             {SOCIAL.map((item) => (
               <li key={item.name}>
-                <a href={item.href} target="_blank" rel="noreferrer" className="link-draw text-foreground/80 transition-colors hover:text-foreground">
+                <a href={item.href} target="_blank" rel="noreferrer" className="link-draw text-foreground/80 max-md:inline-flex max-md:min-h-11 max-md:min-w-11 max-md:items-center transition-colors hover:text-foreground">
                   {item.name}
                 </a>
               </li>
@@ -77,14 +77,14 @@ export function SiteFooter({ extraLinks = [] }: { extraLinks?: { name: string; h
         <FitText className="display select-none leading-[0.8]"><SplitText text="Utkarsh Gupta" decorative /></FitText>
       </div>
 
-      {/* The space below keeps this row clear of the floating session and terminal buttons */}
-      <div className="container mt-6 flex flex-col items-start justify-between gap-4 border-t border-border py-6 pr-20 font-mono text-[11px] uppercase tracking-widest text-muted-foreground sm:flex-row sm:items-center">
+      {/* The space at the side (below, on phones) keeps this row clear of the floating buttons or bar */}
+      <div className="container mt-6 flex flex-col items-start justify-between gap-4 border-t border-border py-6 font-mono max-md:flex-row max-md:items-center max-md:pb-24 md:pr-20 text-[11px] uppercase tracking-widest text-muted-foreground sm:flex-row sm:items-center">
         <span>© {new Date().getFullYear()} Utkarsh Gupta</span>
         <span className="hidden md:inline">Built with Next.js · Press Ctrl + ` for the terminal</span>
         <button
           type="button"
           onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-          className="inline-flex items-center gap-1.5 transition-colors hover:text-foreground"
+          className="inline-flex items-center gap-1.5 max-md:min-h-11 transition-colors hover:text-foreground"
         >
           Back to top <ArrowUp className="h-3 w-3" />
         </button>

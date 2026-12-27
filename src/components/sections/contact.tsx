@@ -96,12 +96,12 @@ export function ContactSection({ heroData }: { heroData?: any }) {
   };
 
   return (
-    <section id="contact" className="panel band py-16 md:py-24">
+    <section id="contact" className="panel band py-16 max-md:py-10 md:py-24">
       <div className="container">
-        <ChromeMark scroll="enter" className="mx-auto -mb-10 -mt-6 w-72 sm:w-80 lg:absolute lg:-top-6 lg:right-[4%] lg:m-0 lg:w-[34rem]" />
+        <ChromeMark scroll="enter" className="mx-auto -mb-10 -mt-6 w-72 max-md:-mb-4 max-md:-ml-3 max-md:w-44 sm:w-80 lg:absolute lg:-top-6 lg:right-[4%] lg:m-0 lg:w-[34rem]" />
         <SectionHeading title="Let's build something" className="relative lg:pt-44 [&_h2]:lg:text-[clamp(4.5rem,8.4vw,9rem)]" />
 
-        <div className="relative grid gap-16 lg:grid-cols-12">
+        <div className="relative grid gap-16 max-md:gap-10 lg:grid-cols-12">
           {/* Direct contact */}
           <div className="lg:col-span-6">
             <p data-reveal="up" className="eyebrow">Email</p>
@@ -117,7 +117,7 @@ export function ContactSection({ heroData }: { heroData?: any }) {
               <button
                 type="button"
                 onClick={copyEmail}
-                className="inline-flex items-center gap-1.5 rounded-full border border-border px-3.5 py-1.5 font-mono text-[11px] uppercase tracking-widest text-muted-foreground transition-colors hover:border-foreground/40 hover:text-foreground"
+                className="inline-flex items-center gap-1.5 rounded-full border border-border px-3.5 py-1.5 font-mono text-[11px] max-md:min-h-11 uppercase tracking-widest text-muted-foreground transition-colors hover:border-foreground/40 hover:text-foreground"
               >
                 {copied ? <Check className="check-draw h-3.5 w-3.5 text-primary" /> : <Copy className="h-3.5 w-3.5" />}
                 {copied ? 'Copied' : 'Copy email'}
@@ -125,19 +125,19 @@ export function ContactSection({ heroData }: { heroData?: any }) {
               <span className="sr-only" aria-live="polite">{copied ? 'Email copied to clipboard' : ''}</span>
             </div>
 
-            <dl className="mt-12 grid gap-8 sm:grid-cols-2">
+            <dl className="mt-12 grid gap-8 max-md:mt-6 max-md:grid-cols-2 max-md:gap-4 sm:grid-cols-2">
               <div data-reveal="up" style={{ '--i': 1 } as React.CSSProperties}>
                 <dt className="eyebrow">Phone</dt>
                 <dd className="mt-2">
-                  <a href={PHONE_HREF} className="link-draw text-lg">{PHONE_DISPLAY}</a>
+                  <a href={PHONE_HREF} className="link-draw text-lg max-md:inline-flex max-md:min-h-11 max-md:items-center max-md:text-base">{PHONE_DISPLAY}</a>
                 </dd>
               </div>
               {socials.length > 0 && (
                 <div data-reveal="up" style={{ '--i': 2 } as React.CSSProperties}>
                   <dt className="eyebrow">Elsewhere</dt>
-                  <dd className="mt-2 flex flex-col gap-1.5">
+                  <dd className="mt-2 flex flex-col gap-1.5 max-md:gap-0">
                     {socials.map((s) => (
-                      <a key={s.label} href={s.href} target="_blank" rel="noreferrer" className="group inline-flex items-center gap-1 text-lg">
+                      <a key={s.label} href={s.href} target="_blank" rel="noreferrer" className="group inline-flex items-center gap-1 text-lg max-md:min-h-11">
                         <span className="link-draw">{s.label}</span>
                         <ArrowUpRight className="h-4 w-4 text-muted-foreground transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
                       </a>

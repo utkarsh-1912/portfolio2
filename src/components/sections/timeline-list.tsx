@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { ChevronDown } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { parseDuration } from '@/lib/timeline';
 import { withTransition } from '@/lib/view-transition';
@@ -66,6 +67,20 @@ function Description({ text, className }: { text: string; className?: string }) 
     );
 }
 
+/** A description that phones keep folded until asked for. Wider screens always show it. */
+function FoldedDescription({ text, className, label }: { text: string; className?: string; label: string }) {
+    const [open, setOpen] = useState(false);
+    return (
+        <>
+            <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className="mt-1 flex min-h-11 items-center gap-1.5 text-sm font-medium md:hidden">
+                {open ? 'Hide details' : 'Show details'}<span className="sr-only"> for {label}</span>
+                <ChevronDown aria-hidden="true" className={cn('h-4 w-4 text-primary transition-transform duration-300', open && 'rotate-180')} />
+            </button>
+            <div className={cn(!open && 'max-md:hidden', 'max-md:pb-2')}><Description text={text} className={className} /></div>
+        </>
+    );
+}
+
 /** Work and study drawn to scale by year. Each bar jumps to its card. */
 function CareerMap({ groups, now, active, onActive }: { groups: Entry[][]; now: number; active: number | null; onActive: (id: number | null) => void }) {
     const bars = groups.flatMap((group) => {
@@ -95,7 +110,7 @@ function CareerMap({ groups, now, active, onActive }: { groups: Entry[][]; now: 
     };
 
     return (
-        <div data-reveal="up" role="group" aria-label="Career map" className="relative mt-12 md:mt-16">
+        <div data-reveal="up" role="group" aria-label="Career map" className="relative mt-12 max-md:mt-8 md:mt-16">
             <div className="relative" style={{ height: `${lanes.length * 3.25}rem` }}>
                 {years.map((y) => <span key={y} aria-hidden="true" className="absolute inset-y-0 w-px bg-border" style={{ left: at(y * 12) }} />)}
                 {placed.map((bar, i) => (
@@ -144,7 +159,7 @@ export function TimelineList({ items, now: month, heading }: { items: Entry[]; n
 
     return (
         <>
-            <div className="panel py-16 md:py-24">
+            <div className="panel py-16 max-md:py-12 md:py-24">
                 <div className="container">
                     <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
                         {heading}
@@ -177,10 +192,10 @@ export function TimelineList({ items, now: month, heading }: { items: Entry[]; n
                         data-reveal="up"
                         data-glide
                         style={vars({ '--glide': `entry-${lead[0].id}` })}
-                        className="panel band p-6 py-10 sm:p-10 md:col-span-2 lg:p-14"
+                        className="panel band p-6 py-10 max-md:py-8 sm:p-10 md:col-span-2 lg:p-14"
                     >
-                        <div className="grid gap-12 lg:grid-cols-12 lg:gap-8">
-                            <div className="flex flex-col justify-between gap-10 lg:col-span-5">
+                        <div className="grid gap-12 max-md:gap-8 lg:grid-cols-12 lg:gap-8">
+                            <div className="flex flex-col justify-between gap-10 max-md:gap-5 lg:col-span-5">
                                 <p className="eyebrow flex items-center gap-2.5">
                                     {range(lead, now)?.ongoing && <span aria-hidden="true" className="live-dot h-2 w-2 rounded-full bg-primary" />}
                                     Work · {span(lead)}
@@ -191,7 +206,7 @@ export function TimelineList({ items, now: month, heading }: { items: Entry[]; n
                                 </div>
                             </div>
                             {/* Newest role first, joined by a line to show the progression */}
-                            <ul className="relative space-y-10 lg:col-span-6 lg:col-start-7">
+                            <ul className="relative space-y-10 max-md:space-y-6 lg:col-span-6 lg:col-start-7">
                                 {lead.map((role, i) => (
                                     <li key={role.id} className="relative pl-8">
                                         {i < lead.length - 1 && <span aria-hidden="true" className="absolute -bottom-12 left-[5px] top-4 w-px bg-primary/50" />}
@@ -201,7 +216,9 @@ export function TimelineList({ items, now: month, heading }: { items: Entry[]; n
                                             {i === 0 && lead.length > 1 && <span className="rounded-full bg-primary px-2.5 py-1 text-xs font-medium text-primary-foreground">Promoted</span>}
                                         </div>
                                         {lead.length > 1 && <p className="mt-2 font-mono text-xs tabular-nums text-muted-foreground">{role.duration}</p>}
-                                        <Description text={role.description} className="mt-4 md:text-lg" />
+                                        {i === 0
+                                            ? <Description text={role.description} className="mt-4 md:text-lg" />
+                                            : <FoldedDescription text={role.description} label={role.degree} className="mt-4 max-md:mt-1 md:text-lg" />}
                                     </li>
                                 ))}
                             </ul>
@@ -220,7 +237,7 @@ export function TimelineList({ items, now: month, heading }: { items: Entry[]; n
                             data-spotlight
                             style={vars({ '--i': i % 2, '--glide': `entry-${first.id}` })}
                             // An odd card out takes the whole row, so the grid never ends in a gap
-                            className={cn('panel flex flex-col justify-between gap-12 p-6 transition-shadow duration-300 sm:p-10', active === first.id && 'shadow-[inset_0_0_0_2px_hsl(var(--primary))]', i === rest.length - 1 && rest.length % 2 === 1 && 'md:col-span-2')}
+                            className={cn('panel flex flex-col justify-between gap-12 p-6 transition-shadow max-md:gap-3 max-md:pb-3 max-md:pt-5 duration-300 sm:p-10', active === first.id && 'shadow-[inset_0_0_0_2px_hsl(var(--primary))]', i === rest.length - 1 && rest.length % 2 === 1 && 'md:col-span-2')}
                         >
                             <div className="flex flex-wrap items-start justify-between gap-3">
                                 <p className="font-headline text-xl font-medium tabular-nums tracking-[-0.03em]">{span(group)}</p>
@@ -230,9 +247,9 @@ export function TimelineList({ items, now: month, heading }: { items: Entry[]; n
                                 <p className="text-primary">{first.institution}</p>
                                 {group.map((role) => (
                                     <div key={role.id} className="mt-2 [&+&]:mt-8">
-                                        <h3 className="font-headline text-3xl font-medium leading-[1.05] tracking-[-0.04em] text-foreground lg:text-4xl">{role.degree}</h3>
+                                        <h3 className="font-headline text-3xl font-medium leading-[1.05] tracking-[-0.04em] text-foreground max-md:text-2xl lg:text-4xl">{role.degree}</h3>
                                         {group.length > 1 && <p className="mt-2 font-mono text-xs tabular-nums text-muted-foreground">{role.duration}</p>}
-                                        <Description text={role.description} className="mt-4 max-w-2xl" />
+                                        <FoldedDescription text={role.description} label={role.degree} className="mt-4 max-w-2xl max-md:mt-1" />
                                     </div>
                                 ))}
                             </div>

@@ -67,7 +67,7 @@ function useRecorder(enabled: boolean) {
 
 /**
  * One quiet line in the corner showing the latest message in plain English. Opens into the
- * session log, where every message can be read raw or field by field.
+ * session log, where every message can be read raw or field by field. Phones open the log from the menu.
  */
 export function SessionTape() {
     const pathname = usePathname();
@@ -109,7 +109,7 @@ export function SessionTape() {
     return (
         <div className="fixed bottom-6 left-4 z-[90] sm:left-6">
             {open && (
-                <section aria-label="Session log" className="absolute bottom-[3.75rem] left-0 flex max-h-[min(34rem,70svh)] w-[min(32rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-3xl border border-border bg-background shadow-2xl animate-in fade-in slide-in-from-bottom-3 duration-300">
+                <section aria-label="Session log" className="absolute bottom-[3.75rem] left-0 flex max-md:fixed max-md:inset-x-1.5 max-md:bottom-1.5 max-md:max-h-[80svh] max-md:w-auto max-h-[min(34rem,70svh)] w-[min(32rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-3xl border border-border bg-background shadow-2xl animate-in fade-in slide-in-from-bottom-3 duration-300">
                     <header className="flex items-start justify-between gap-4 border-b border-border p-5">
                         <div>
                             <h2 className="font-headline text-xl font-medium tracking-[-0.03em]">Your visit, as a FIX session</h2>
@@ -155,7 +155,7 @@ export function SessionTape() {
                 type="button"
                 aria-expanded={open}
                 onClick={() => setOpen(!open)}
-                className={cn('flex h-12 max-w-[calc(100vw-5.75rem)] items-center gap-2.5 rounded-full border border-border bg-background/90 pl-3 pr-5 text-sm shadow-lg backdrop-blur-xl transition-[border-color,opacity,transform,visibility] duration-500 hover:border-foreground/40 motion-reduce:transition-none', !shown && 'invisible translate-y-4 opacity-0')}
+                className={cn('hidden h-12 max-w-[calc(100vw-5.75rem)] md:flex items-center gap-2.5 rounded-full border border-border bg-background/90 pl-3 pr-5 text-sm shadow-lg backdrop-blur-xl transition-[border-color,opacity,transform,visibility] duration-500 hover:border-foreground/40 motion-reduce:transition-none', !shown && 'invisible translate-y-4 opacity-0')}
             >
                 <span key={`type-${entries.length}`} className="pop shrink-0 rounded-full bg-primary px-2 py-0.5 font-mono text-xs text-primary-foreground">35={last.type}</span>
                 {/* Keyed, so each new message slides in */}

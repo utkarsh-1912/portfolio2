@@ -31,7 +31,7 @@ export function SocialLinks({ data, className }: { data: Socials; className?: st
                         href={link.href}
                         target="_blank"
                         rel="noreferrer"
-                        className="group inline-flex items-center gap-1 text-muted-foreground transition-colors hover:text-foreground"
+                        className="group inline-flex items-center gap-1 text-muted-foreground max-md:min-h-11 transition-colors hover:text-foreground"
                     >
                         <span className="link-draw">{link.label}</span>
                         <ArrowUpRight className="h-3 w-3 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />

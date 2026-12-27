@@ -28,10 +28,10 @@ export function ProjectsSectionClient({ lead, more, total }: { lead: ProjectCard
 
     return (
         <section id="projects" className="panels">
-            <div className="panel py-14 md:py-20">
+            <div className="panel py-14 max-md:pb-6 max-md:pt-12 md:py-20">
                 <div className="container">
                     <SectionHeading title="Selected work" className="mb-0 md:mb-0" intro={
-                        <Link href="/projects" className="group inline-flex items-center gap-2 text-base font-medium text-foreground md:float-right">
+                        <Link href="/projects" className="group inline-flex items-center gap-2 text-base font-medium text-foreground max-md:min-h-11 md:float-right">
                             <span className="link-draw">All {total} projects</span>
                             <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
                         </Link>
@@ -40,7 +40,7 @@ export function ProjectsSectionClient({ lead, more, total }: { lead: ProjectCard
             </div>
 
             {/* Full-height cards that slide over one another; see .stack in globals.css */}
-            <ol ref={stack} className="stack panels" style={{ '--n': lead.length } as React.CSSProperties}>
+            <ol ref={stack} className="stack panels snap-row" style={{ '--n': lead.length } as React.CSSProperties}>
                 {lead.map((project, i) => (
                     <li key={project.id} className="stack-item" style={{ '--s': i } as React.CSSProperties} onFocus={(e) => uncover(e, i)}>
                         <div className="stack-card panel h-full">
@@ -51,7 +51,7 @@ export function ProjectsSectionClient({ lead, more, total }: { lead: ProjectCard
             </ol>
 
             {more.length > 0 && (
-                <div className="panel py-14 md:py-20">
+                <div className="panel py-14 max-md:py-8 md:py-20">
                     <div className="container">
                         <h3 className="text-lg font-medium text-muted-foreground">More builds</h3>
                         {/* One row is always open, so moving between rows never changes the page height */}
@@ -66,7 +66,7 @@ export function ProjectsSectionClient({ lead, more, total }: { lead: ProjectCard
                                             onClick={() => open(project)}
                                             onPointerEnter={() => setActive(i)}
                                             onFocus={() => setActive(i)}
-                                            className="group block w-full py-5 text-left"
+                                            className="group block w-full py-5 text-left max-md:py-4"
                                         >
                                             <span className="flex items-center justify-between gap-4">
                                                 <span className={cn('font-headline text-2xl font-medium tracking-[-0.035em] transition-[color,transform] duration-500 md:text-5xl', on ? 'md:translate-x-2 md:text-foreground' : 'md:text-muted-foreground')}>
@@ -78,7 +78,7 @@ export function ProjectsSectionClient({ lead, more, total }: { lead: ProjectCard
                                                 <span className="block overflow-hidden">
                                                     <span className="mt-2 flex items-end justify-between gap-10 md:mt-5 md:pl-2">
                                                         <span className="max-w-xl">
-                                                            <span className="line-clamp-2 text-sm leading-relaxed text-muted-foreground md:line-clamp-3 md:text-base">{project.description}</span>
+                                                            <span className="line-clamp-1 text-sm leading-relaxed text-muted-foreground md:line-clamp-3 md:text-base">{project.description}</span>
                                                             <span className="mt-3 hidden text-sm text-foreground/80 md:block">{project.tags.slice(0, 4).join(', ')}</span>
                                                         </span>
                                                         <span data-cover={project.id} className="relative hidden aspect-[16/10] w-64 shrink-0 overflow-hidden rounded-2xl bg-muted md:block">

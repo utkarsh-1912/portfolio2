@@ -124,6 +124,13 @@
     gap: 1.75rem 2rem;
     grid-template: 'visual' 'head' 'text' / minmax(0, 1fr);
   }
+  /* Phones: say who this is first; the visual closes the panel */
+  @media (max-width: 767px) {
+    .hero-grid {
+      grid-template: 'head' auto 'text' auto 'visual' 1fr / minmax(0, 1fr);
+      align-items: center;
+    }
+  }
   @media (min-width: 1024px) {
     .hero-grid {
       grid-template: 'visual meta' auto 'visual head' 1fr 'text head' auto / minmax(0, 5fr) minmax(0, 8fr);
@@ -428,6 +435,48 @@ html.intro-active .intro-loader {
         animation-range: exit-crossing calc(var(--s) / var(--n) * 100%) exit-crossing calc((var(--s) + 1) / var(--n) * 100%);
       }
     }
+  }
+}
+
+/* Phones: a row of cards to swipe through, with the edge of the next one showing */
+@media (max-width: 767px) {
+  .snap-row {
+    display: flex;
+    flex-direction: row;
+    gap: 0.375rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    border-radius: 1.5rem;
+  }
+  .snap-row::-webkit-scrollbar {
+    display: none;
+  }
+  .snap-row > * {
+    flex: 0 0 86%;
+    scroll-snap-align: start;
+  }
+  .page-head {
+    padding-top: 6rem;
+    padding-bottom: 2.5rem;
+  }
+}
+/* Phone navigation: a pill along the bottom, clear of the home indicator */
+.mobile-bar {
+  position: fixed;
+  inset: auto 0.75rem max(0.75rem, env(safe-area-inset-bottom));
+  z-index: 80;
+  border: 1px solid hsl(var(--border));
+  border-radius: 999px;
+  background: hsl(var(--background) / 0.97);
+  padding: 0 0.375rem;
+  box-shadow: 0 10px 32px -10px hsl(0 0% 0% / 0.3);
+  transition: transform 0.35s var(--ease-out), visibility 0.35s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .mobile-bar {
+    transition: none;
   }
 }
 

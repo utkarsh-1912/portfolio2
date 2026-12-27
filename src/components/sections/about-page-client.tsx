@@ -32,7 +32,7 @@ export function AboutPageClient({ about, skills, certifications = [], liveStats,
       </div>
       </div>
       </div>
-      <div className="iris panel min-h-[26rem] w-auto bg-muted lg:col-span-4 lg:mt-[4.25rem]">
+      <div className="iris panel min-h-[26rem] max-md:min-h-[20rem] w-auto bg-muted lg:col-span-4 lg:mt-[4.25rem]">
         <Image src={photoUrl || profileImage} alt="Portrait of Utkarsh Gupta" fill priority sizes="(min-width: 1024px) 33vw, 100vw" className="object-cover object-[50%_30%]" unoptimized={skipOptimization(photoUrl)} />
       </div>
       </div>
@@ -70,7 +70,7 @@ export function AboutPageClient({ about, skills, certifications = [], liveStats,
                 key={group.id ?? group.category}
                 data-reveal="up"
                 style={{ '--i': i % 3 } as React.CSSProperties}
-                className="grid gap-4 border-b border-border py-8 md:grid-cols-12"
+                className="grid gap-4 border-b border-border py-8 max-md:gap-3 max-md:py-5 md:grid-cols-12"
               >
                 <h2 className="font-headline text-2xl font-semibold tracking-tight md:col-span-4">{group.category}</h2>
                 <ul className="flex flex-wrap gap-2 md:col-span-8">

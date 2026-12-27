@@ -62,7 +62,7 @@ export function ProjectsPageClient({ projects }: { projects: ProjectCardData[] }
 
     const chip = (active: boolean) =>
         cn(
-            'rounded-full border px-4 py-1.5 text-sm transition-colors',
+            'rounded-full border px-4 py-1.5 text-sm transition-colors max-md:h-11 max-md:shrink-0',
             active ? 'border-foreground bg-foreground text-background' : 'border-border text-muted-foreground hover:border-foreground/40 hover:text-foreground'
         );
 
@@ -79,7 +79,7 @@ export function ProjectsPageClient({ projects }: { projects: ProjectCardData[] }
 
             {/* Filters */}
             <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
-                <div className="flex flex-wrap gap-2">
+                <div className="flex flex-wrap gap-2 max-md:-mx-4 max-md:flex-nowrap max-md:overflow-x-auto max-md:px-4 max-md:[scrollbar-width:none] max-md:[&::-webkit-scrollbar]:hidden">
                     <button type="button" aria-pressed={!activeTag} onClick={() => pickTag(null)} className={chip(!activeTag)}>
                         All
                     </button>
@@ -102,7 +102,7 @@ export function ProjectsPageClient({ projects }: { projects: ProjectCardData[] }
                 </label>
             </div>
 
-            <p className="eyebrow mt-8" aria-live="polite">
+            <p className="eyebrow mt-8 max-md:mt-5" aria-live="polite">
                 {filtered.length} result{filtered.length !== 1 ? 's' : ''}
                 {activeTag ? ` · ${activeTag}` : ''}
             </p>
@@ -110,7 +110,7 @@ export function ProjectsPageClient({ projects }: { projects: ProjectCardData[] }
 
             <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2 lg:grid-cols-3">
                 {filtered.map((project, idx) => (
-                    <div key={project.id} data-reveal="up" data-glide style={{ '--i': idx % 3, '--glide': `card-${project.id}` } as React.CSSProperties} className="panel p-3 pb-5">
+                    <div key={project.id} data-reveal="up" data-glide style={{ '--i': idx % 3, '--glide': `card-${project.id}` } as React.CSSProperties} className="panel p-3 pb-5 max-sm:pb-2">
                         <ProjectCard project={project} onOpen={() => openFromCover(project.id, () => setSelected(project))} />
                     </div>
                 ))}

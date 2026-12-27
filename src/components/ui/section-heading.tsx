@@ -19,9 +19,9 @@ interface SectionHeadingProps {
  */
 export function SectionHeading({ label, title, intro, as = 'h2', className, children }: SectionHeadingProps) {
     return (
-        <header data-wave className={cn('mb-14 md:mb-20', className)}>
+        <header data-wave className={cn('mb-14 max-md:mb-8 md:mb-20', className)}>
             {label && (
-                <div data-reveal="up" className="eyebrow mb-6 flex items-center gap-4">
+                <div data-reveal="up" className="eyebrow mb-6 max-md:mb-4 flex items-center gap-4">
                     <ScrambleText text={label} />
                     <span className="rule-draw h-px flex-1 bg-border" />
                 </div>

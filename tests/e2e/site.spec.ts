@@ -113,11 +113,16 @@ test.describe('projects', () => {
 });
 
 test.describe('FIX session', () => {
-    test('logs the visit as well-formed FIX messages', async ({ page }) => {
+    test('logs the visit as well-formed FIX messages', async ({ page, isMobile }) => {
         await page.goto('/projects');
         await page.getByRole('button', { name: /^Open details for/ }).first().click();
         await page.keyboard.press('Escape');
-        await page.getByRole('button', { name: /open the session log/i }).click();
+        if (isMobile) {
+            await page.getByRole('button', { name: 'Open menu' }).click();
+            await page.getByRole('dialog', { name: 'Menu' }).getByRole('button', { name: 'Session log' }).click();
+        } else {
+            await page.getByRole('button', { name: /open the session log/i }).click();
+        }
         const log = page.getByRole('region', { name: 'Session log' });
         await expect(log).toContainText('You opened');
         const messages = await log.locator('code').allTextContents();
@@ -190,6 +195,37 @@ test.describe('search and menu', () => {
         await menu.getByRole('link', { name: 'About' }).click();
         await expect(menu).toBeHidden();
         await expect(page.locator('#about')).toBeInViewport();
+    });
+
+    test('phone bar reaches every section and hides while typing', async ({ page, isMobile }) => {
+        test.skip(!isMobile, 'the bar is phone-only');
+        await page.goto('/');
+        const bar = page.getByRole('navigation', { name: 'Sections' });
+        // The main button is on the first screen, above the bar
+        const cta = (await page.locator('#hero').getByRole('link', { name: 'View my work' }).boundingBox())!;
+        // On phones the </> mark closes the hero, below the text and buttons
+        const mark = (await page.locator('#hero canvas').boundingBox())!;
+        expect(mark.y).toBeGreaterThan(cta.y + cta.height);
+        expect(cta.y + cta.height).toBeLessThanOrEqual((await bar.boundingBox())!.y);
+        for (const link of await bar.getByRole('link').all()) expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+        await bar.getByRole('link', { name: 'Experience' }).click();
+        await expect(page.locator('#education')).toBeInViewport();
+        await expect(async () => {
+            await page.locator('#contact textarea').focus();
+            await expect(bar).toBeHidden({ timeout: 1000 });
+        }).toPass({ timeout: 30_000 });
+    });
+
+    test('phone terminal opens from the menu', async ({ page, isMobile }) => {
+        test.skip(!isMobile, 'larger screens have a floating button');
+        await page.goto('/');
+        const menu = page.getByRole('dialog', { name: 'Menu' });
+        await expect(async () => {
+            if (!(await menu.isVisible())) await page.getByRole('button', { name: 'Open menu' }).click();
+            await expect(menu).toBeVisible({ timeout: 1000 });
+        }).toPass({ timeout: 30_000 });
+        await menu.getByRole('button', { name: 'Terminal' }).click();
+        await expect(page.getByRole('dialog', { name: 'Terminal' })).toBeVisible();
     });
 });
 

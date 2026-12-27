@@ -7,6 +7,7 @@ import { RollText } from '@/components/ui/roll-text';
 import { OPEN_PALETTE_EVENT } from '@/components/ui/command-palette';
 import { Search } from 'lucide-react';
 import { Button } from '../ui/button';
+import { MobileBar } from './mobile-bar';
 import { MobileMenu } from './mobile-menu';
 import { useScrollSpy } from '@/hooks/use-scroll-spy';
 import { cn } from '@/lib/utils';
@@ -49,7 +50,10 @@ export function SiteHeader() {
   const isActive = (item: { href: string; page?: string }) =>
     pathname === '/' ? item.href === `/#${activeId}` : !!item.page && pathname.startsWith(item.page);
 
+  const phoneItems = [...navItems, { name: 'Contact', href: '/#contact' }].map((item) => ({ name: item.name, href: item.href, active: isActive(item) }));
+
   return (
+    <>
     <header
       className={cn(
         'sticky top-0 z-50 w-full px-1.5 pt-3 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]',
@@ -65,7 +69,7 @@ export function SiteHeader() {
             : 'border border-transparent'
         )}
       >
-        <Link href="/" className="group flex items-center gap-2" aria-label="Utkristi, home">
+        <Link href="/" className="group flex h-11 items-center gap-2" aria-label="Utkristi, home">
           <LogoMark className="transition-transform duration-500 group-hover:rotate-[-8deg]" />
           <span className="font-headline text-lg font-semibold tracking-tight">Utkristi</span>
         </Link>
@@ -102,10 +106,13 @@ export function SiteHeader() {
           <MobileMenu
             open={isSheetOpen}
             onOpenChange={setIsSheetOpen}
-            items={[...navItems, { name: 'Contact', href: '/#contact' }].map((item) => ({ name: item.name, href: item.href, active: isActive(item) }))}
+            items={phoneItems}
           />
         </div>
       </div>
     </header>
+    {/* Outside the header, whose transform would trap a fixed element */}
+    <MobileBar items={phoneItems} />
+    </>
   );
 }

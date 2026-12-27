@@ -4,9 +4,10 @@ import { useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import * as Dialog from '@radix-ui/react-dialog';
-import { ArrowUpRight, Search } from 'lucide-react';
+import { ArrowUpRight, ScrollText, Search, SquareTerminal } from 'lucide-react';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { OPEN_PALETTE_EVENT } from '@/components/ui/command-palette';
+import { OPEN_SESSION_EVENT } from '@/lib/session-log';
 import { LogoMark } from '@/components/ui/logo-mark';
 import { cn } from '@/lib/utils';
 
@@ -43,12 +44,13 @@ export function MobileMenu({ items, open, onOpenChange }: { items: MenuItem[]; o
                         next.current = null;
                         if (!to) return;
                         e.preventDefault();
-                        // The search window opens once this one has let go of the page
+                        // These open once this one has let go of the page
                         if (to.startsWith('/#')) {
                             window.history.pushState(null, '', to);
                             document.getElementById(to.slice(2))?.scrollIntoView();
                         }
-                        if (to === 'search') window.dispatchEvent(new Event(OPEN_PALETTE_EVENT));
+                        const event = { search: OPEN_PALETTE_EVENT, terminal: 'utkristi:terminal', session: OPEN_SESSION_EVENT }[to];
+                        if (event) window.dispatchEvent(new Event(event));
                     }}
                     className="menu-sheet band fixed inset-0 z-[120] flex flex-col overflow-y-auto overscroll-contain outline-none"
                 >
@@ -86,7 +88,15 @@ export function MobileMenu({ items, open, onOpenChange }: { items: MenuItem[]; o
                         </ul>
                     </nav>
 
-                    <div className="menu-line flex shrink-0 items-center gap-2 px-[1.375rem] pb-5" style={order(items.length)}>
+                    <div className="menu-line grid shrink-0 grid-cols-2 gap-2 px-[1.375rem] pb-2" style={order(items.length)}>
+                        <button type="button" onClick={() => follow('terminal')} className="flex h-12 items-center gap-3 rounded-full bg-muted px-5 text-base">
+                            <SquareTerminal className="h-4 w-4 text-primary" aria-hidden="true" /> Terminal
+                        </button>
+                        <button type="button" onClick={() => follow('session')} className="flex h-12 items-center gap-3 rounded-full bg-muted px-5 text-base">
+                            <ScrollText className="h-4 w-4 text-primary" aria-hidden="true" /> Session log
+                        </button>
+                    </div>
+                    <div className="menu-line flex shrink-0 items-center gap-2 px-[1.375rem] pb-5" style={order(items.length + 1)}>
                         <button
                             type="button"
                             onClick={() => follow('search')}
