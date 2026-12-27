@@ -6,7 +6,7 @@ Two people typing in the same file is easy to demo and hard to get right. If bot
 
 It gets harder with more than one server: two people in the same room may be connected to different machines, and both still have to see the same text.
 
-**[YOU: why you built it, for example interviews, pair programming or teaching.]**
+I built Colabs for the times when this matters most: coding interviews, teaching and pairing remotely. People open a link and start typing, with nothing to install.
 
 ## Approach
 
@@ -38,6 +38,5 @@ It gets harder with more than one server: two people in the same room may be con
 
 - An automated test starts two servers on one Redis and has both sides type into the same document. It checks that no characters are lost or doubled, and that people who join late see the same text.
 - That test runs on every push against a stand-in, a real Redis 7 and a single server.
-- **[YOU: real usage, such as rooms created or the largest session.]**
 
 **Known limit:** if two servers close the same meeting in the same minute, it can save an extra snapshot. A shared lock for background jobs would fix it.

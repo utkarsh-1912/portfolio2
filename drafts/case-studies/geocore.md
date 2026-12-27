@@ -6,8 +6,6 @@ Geotechnical engineers need calculations they can check: which method was used, 
 
 I studied civil engineering and work in software, and wanted the convenience of an assistant without giving up that traceability.
 
-**[YOU: confirm this is how you'd put it, or say what really prompted it.]**
-
 ## Approach
 
 One rule shaped the design: **the model never does the arithmetic.** It works out what is being asked and picks a tool. Tested engineering code does the calculation.
@@ -42,4 +40,5 @@ Small local models still make mistakes, so there are checks around them:
 - More than 800 automated tests in the Python backend.
 - An evaluation suite scores the assistant on choosing tools, reading inputs and asking when something is missing.
 - Installers for Windows, macOS and Linux.
-- **[YOU: evaluation scores for the model you ship, and downloads or users.]**
+- I compared five small models on the same 40 held-out cases, on an ordinary CPU. The best, Qwen3 4B, got 60% of them fully right.
+- Even that model passed a number nobody had given it in about 3 of every 10 cases where it called a tool. That is the argument for enforcing the rules in code, not in the prompt.

@@ -8,7 +8,7 @@ When an order goes wrong between a client, a broker and an exchange, the evidenc
 - Where did the time go?
 - Can I share this log without leaking an account number or a password?
 
-**[YOU: one or two sentences on what you saw at work that made you build this. Leave out client names.]**
+I work on electronic trading systems and FIX integrations, so these are questions from my own field.
 
 ## Approach
 
@@ -42,6 +42,5 @@ I built the tools around those questions, on a small shared set of FIX functions
 
 - 100 automated tests, run with linting and a production build on every push.
 - The tests cover awkward cases, such as tag `110=` being mistaken for the checksum tag `10=`, and logs of about 10 MB.
-- **[YOU: who uses it, or a real before and after, such as how long tracing an order took by hand.]**
 
-**What I'd do next:** the latency worker carries its own copy of some parsing code. I'd move it onto the shared functions so a fix in one place reaches both. **[YOU: agree, or replace with your own.]**
+**What I'd do next:** the latency worker carries its own copy of some parsing code. I'd move it onto the shared functions so a fix in one place reaches both.
